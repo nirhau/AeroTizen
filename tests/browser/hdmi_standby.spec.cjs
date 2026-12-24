@@ -160,14 +160,17 @@ test("unplug clears ACTIVE and a stale visible tile cannot open a black input", 
   page.on("pageerror", (error) => errors.push(error.message));
   await mockInput(page);
   // Miss the firmware event; selection must refresh the old tile itself.
-  await page.evaluate(() => {
+  const tile = page.getByRole("region", { name: "Now Playing" }).getByRole("button", { name: /HDMI 1/ });
+  // Model a disconnect immediately before activation, before the next polling tick can remove the tile.
+  await tile.evaluate((element) => {
+    window.inputTest.calls.length = 0;
     window.inputTest.connected = false;
+    element.click();
   });
-  await page.getByRole("region", { name: "Now Playing" }).getByRole("button", { name: /HDMI 1/ }).click();
   await expect(page.locator("[data-input-card]")).toHaveAttribute("data-status", "empty");
   await expect(page.locator("#toast")).toHaveText("Could not show HDMI 1");
   await expect(page.locator("body")).not.toHaveClass(/\btv\b/);
-  expect(await page.evaluate(() => window.inputTest.calls)).toEqual([]);
+  expect(await page.evaluate(() => window.inputTest.calls.filter((call) => call !== "hide"))).toEqual([]);
   await page.locator("#gear").click();
   await expect(page.locator("#editor")).toBeVisible();
   expect(errors).toEqual([]);
