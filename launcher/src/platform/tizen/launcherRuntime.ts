@@ -9,6 +9,7 @@ import type { HomeWatcherService } from "../../contracts/homeWatcher";
 import type { InputsService } from "../../contracts/inputs";
 import type { ClockService, HomeBridge, LauncherConfig, SettingsBridge } from "../../contracts/launcher";
 import type { NativeNavigation, NativeNavigationCommands } from "../../contracts/nativeNavigation";
+import type { NowPlayingService } from "../../contracts/nowPlaying";
 import type { PlatformOverrides } from "../../contracts/platformOverrides";
 import type { SettingsService } from "../../contracts/preferences";
 import type { NetworkService, WeatherService } from "../../contracts/status";
@@ -35,6 +36,7 @@ export interface LauncherRuntime {
   inputs: InputsService;
   nativeNavigation: NativeNavigation;
   network: NetworkService;
+  nowPlaying?: NowPlayingService;
   platforms?: PlatformOverrides;
   settings: SettingsService;
   settingsUi?: SettingsBridge;

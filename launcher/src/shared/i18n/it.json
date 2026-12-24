@@ -440,5 +440,6 @@
   "inputs.statusStyle": "Stato del collegamento",
   "inputs.statusStyleText": "Testo",
   "inputs.statusStyleLights": "Spie",
-  "inputs.statusStyleNone": "Nessuno"
+  "inputs.statusStyleNone": "Nessuno",
+  "home.nowPlaying": "In riproduzione"
 }

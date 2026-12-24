@@ -440,5 +440,6 @@
   "inputs.statusStyle": "חיווי חיבור",
   "inputs.statusStyleText": "טקסט",
   "inputs.statusStyleLights": "נוריות",
-  "inputs.statusStyleNone": "ללא"
+  "inputs.statusStyleNone": "ללא",
+  "home.nowPlaying": "מתנגן עכשיו"
 }

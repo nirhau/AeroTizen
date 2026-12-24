@@ -2,6 +2,7 @@ import type { UiDiagnostics } from "../../contracts/diagnostics";
 import type { InputsPlatform } from "../../contracts/inputs";
 import type { InputSource } from "../../contracts/launcher";
 import type { NativeHdmiHandoff } from "../../contracts/nativeNavigation";
+import type { PreviewRect } from "../../contracts/nowPlaying";
 import { hasRecognizedDevice, sourceKey } from "../../shared/inputs/inputSources";
 
 import type { IpControlTizen } from "./createIpControlPlatform";
@@ -47,6 +48,14 @@ interface InputsHost {
 
 const record = (value: unknown): Record<string, unknown> | null =>
   value !== null && typeof value === "object" ? (value as Record<string, unknown>) : null;
+
+const windowRectangle = ({ left, top, width, height }: PreviewRect) => [
+  left + "px",
+  top + "px",
+  width + "px",
+  height + "px",
+];
+const FULL_SCREEN: PreviewRect = { left: 0, top: 0, width: 1920, height: 1080 };
 
 export const createInputsPlatform = (host: InputsHost): InputsPlatform => {
   const tizen = host.AeroTizen.tizen;
@@ -181,7 +190,10 @@ export const createInputsPlatform = (host: InputsHost): InputsPlatform => {
       window?.setSource(nativeSource(source), done, failed, "MAIN");
     },
     show(done, failed) {
-      window?.show(done, failed, ["0px", "0px", "1920px", "1080px"], "MAIN");
+      window?.show(done, failed, windowRectangle(FULL_SCREEN), "MAIN");
+    },
+    showAt(rect, done, failed) {
+      window?.show(done, failed, windowRectangle(rect), "MAIN");
     },
     hide() {
       try {

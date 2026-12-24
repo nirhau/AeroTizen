@@ -1,0 +1,207 @@
+import type { InputsPlatform, InputsService } from "../contracts/inputs";
+import type { NowPlayingService, PreviewRect } from "../contracts/nowPlaying";
+import { getFeaturedInput } from "../shared/inputs/featuredInput";
+import { sourceKey } from "../shared/inputs/inputSources";
+
+// Two equal readings this far apart mean the tile has stopped moving.
+const TICK_MS = 400;
+const PREVIEW_TIMEOUT_MS = 8_000;
+const RETRY_DELAY_MS = 10_000;
+// Time for an app or Samsung's viewer to take the screen before the preview may return.
+const OPENING_HOLD_MS = 5_000;
+
+const sameRect = (a: PreviewRect | null, b: PreviewRect | null) =>
+  !!a && !!b && a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
+
+export const createNowPlayingService = ({
+  platform,
+  inputs,
+  timers,
+  now,
+  record,
+}: {
+  platform: Pick<
+    InputsPlatform,
+    "canEmbed" | "hide" | "isHidden" | "native" | "setSource" | "showAt" | "subscribeVisibility"
+  >;
+  inputs: Pick<InputsService, "getSnapshot" | "load">;
+  timers: Pick<Window, "setInterval" | "clearInterval" | "setTimeout" | "clearTimeout">;
+  now(): number;
+  record(event: string, data: Readonly<Record<string, string | number>>): void;
+}): NowPlayingService => {
+  let measure: (() => PreviewRect | null) | undefined;
+  let interval: number | undefined;
+  let timeout: number | undefined;
+  let unsubscribe: (() => void) | undefined;
+  let disposed = false;
+  let generation = 0;
+  let opening = false;
+  // The source and place of the picture on screen.
+  let shown: { key: string; rect: PreviewRect } | null = null;
+  let settled: PreviewRect | null = null;
+  let heldUntil = 0;
+  let retryAfter = 0;
+  // The source list is read again after each return, before the preview may select a source.
+  let fresh = false;
+  let reading = false;
+
+  const forgetPreview = () => {
+    generation++;
+    opening = false;
+    shown = null;
+    if (timeout !== undefined) {
+      timers.clearTimeout(timeout);
+      timeout = undefined;
+    }
+  };
+  // Takes the picture off the screen, if this service put it there.
+  const drop = () => {
+    const onScreen = opening || shown !== null;
+    forgetPreview();
+    if (onScreen) {
+      platform.hide();
+    }
+  };
+  const start = (key: string, rect: PreviewRect) => {
+    const source = inputs.getSnapshot().sources.find((item) => sourceKey(item) === key);
+    if (!source) {
+      return;
+    }
+    drop();
+    const id = ++generation;
+    opening = true;
+    const failed = () => {
+      if (id !== generation) {
+        return;
+      }
+      drop();
+      retryAfter = now() + RETRY_DELAY_MS;
+      record("nowplaying.preview_failed", { source: key });
+    };
+    const stale = () => id !== generation || disposed;
+    timeout = timers.setTimeout(failed, PREVIEW_TIMEOUT_MS);
+    try {
+      platform.setSource(
+        source,
+        () => {
+          if (stale()) {
+            return;
+          }
+          try {
+            platform.showAt(
+              rect,
+              () => {
+                if (stale()) {
+                  // Dropped while the TV was opening it.
+                  if (!opening && !shown && inputs.getSnapshot().playback === "idle") {
+                    platform.hide();
+                  }
+                  return;
+                }
+                timers.clearTimeout(timeout);
+                timeout = undefined;
+                opening = false;
+                shown = { key, rect };
+                record("nowplaying.preview_shown", { source: key, ...rect });
+              },
+              failed,
+            );
+          } catch {
+            failed();
+          }
+        },
+        failed,
+      );
+    } catch {
+      failed();
+    }
+  };
+  const readSources = () => {
+    if (reading) {
+      return;
+    }
+    reading = true;
+    inputs.load((success) => {
+      reading = false;
+      fresh = !!success;
+    });
+  };
+  const tick = () => {
+    if (disposed) {
+      return;
+    }
+    // Full-screen playback owns the window; hiding it here would blank it.
+    if (inputs.getSnapshot().playback !== "idle") {
+      forgetPreview();
+      return;
+    }
+    if (platform.isHidden() || now() < heldUntil || !platform.canEmbed) {
+      drop();
+      return;
+    }
+    if (!fresh) {
+      readSources();
+      return;
+    }
+    const source = getFeaturedInput(inputs.getSnapshot().sources);
+    const rect = source ? (measure?.() ?? null) : null;
+    if (!source || !sameRect(rect, settled)) {
+      settled = rect;
+      drop();
+      return;
+    }
+    const key = sourceKey(source);
+    const current = shown?.key === key && sameRect(shown.rect, rect);
+    if (rect && !opening && !current && now() >= retryAfter) {
+      start(key, rect);
+    }
+  };
+
+  return {
+    mountPreview(next) {
+      measure = next;
+      return () => {
+        if (measure === next) {
+          measure = undefined;
+          drop();
+        }
+      };
+    },
+    refresh() {
+      if ((opening || shown) && !sameRect(measure?.() ?? null, settled)) {
+        settled = null;
+        drop();
+      }
+    },
+    release() {
+      heldUntil = now() + OPENING_HOLD_MS;
+      drop();
+    },
+    start() {
+      if (disposed || interval !== undefined || !platform.native) {
+        return;
+      }
+      unsubscribe = platform.subscribeVisibility(() => {
+        heldUntil = 0;
+        retryAfter = 0;
+        fresh = false;
+        settled = null;
+        if (platform.isHidden()) {
+          drop();
+        }
+      });
+      interval = timers.setInterval(tick, TICK_MS);
+    },
+    dispose() {
+      if (disposed) {
+        return;
+      }
+      drop();
+      disposed = true;
+      if (interval !== undefined) {
+        timers.clearInterval(interval);
+      }
+      unsubscribe?.();
+    },
+  };
+};

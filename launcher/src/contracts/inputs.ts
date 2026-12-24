@@ -3,6 +3,7 @@ import type { Store } from "../shared/state/createStore";
 import type { IpControlPlatform, LearnIpControlResult } from "./ipControl";
 import type { InputSource } from "./launcher";
 import type { NativeHdmiHandoff } from "./nativeNavigation";
+import type { PreviewRect } from "./nowPlaying";
 
 export type InputPlayback = "idle" | "opening" | "playing";
 
@@ -23,6 +24,7 @@ export interface InputsPlatform {
   readonly refreshBeforeHdmi: boolean;
   setSource(source: InputSource, done: () => void, failed: () => void): void;
   show(done: () => void, failed: () => void): void;
+  showAt(rect: PreviewRect, done: () => void, failed: () => void): void;
   subscribeHome(listener: () => void): () => void;
   subscribeSources(listener: () => void): () => void;
   subscribeVisibility(listener: () => void): () => void;

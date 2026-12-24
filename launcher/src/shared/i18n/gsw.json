@@ -440,5 +440,6 @@
   "inputs.statusStyle": "Verbindigsstatus",
   "inputs.statusStyleText": "Text",
   "inputs.statusStyleLights": "Lämpli",
-  "inputs.statusStyleNone": "Keini"
+  "inputs.statusStyleNone": "Keini",
+  "home.nowPlaying": "Lauft grad"
 }

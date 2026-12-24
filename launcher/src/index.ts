@@ -17,6 +17,7 @@ import type { HomeWatcherService } from "./contracts/homeWatcher";
 import type { InputsService } from "./contracts/inputs";
 import type { ClockService } from "./contracts/launcher";
 import type { NativeNavigation } from "./contracts/nativeNavigation";
+import type { NowPlayingService } from "./contracts/nowPlaying";
 import type { SettingsService } from "./contracts/preferences";
 import type { NetworkService, WeatherService } from "./contracts/status";
 import { createFireplaceKeyHandler } from "./fireplace/createFireplaceKeyHandler";
@@ -49,6 +50,7 @@ import { createHomeWatcherService } from "./services/createHomeWatcherService";
 import { createInputsService } from "./services/createInputsService";
 import { createLauncherUpdates } from "./services/createLauncherUpdates";
 import { createNetworkService } from "./services/createNetworkService";
+import { createNowPlayingService } from "./services/createNowPlayingService";
 import { createSettingsService } from "./services/createSettingsService";
 import { createWeatherService } from "./services/createWeatherService";
 import { createLauncherInstaller } from "./services/launcherInstall/createLauncherInstaller";
@@ -94,6 +96,7 @@ const hotData = import.meta.hot
       homewatch?: HomeWatcherService;
       nativeNavigation?: NativeNavigation;
       network?: NetworkService;
+      nowPlaying?: NowPlayingService;
       preferences?: SettingsService;
       stopBoot?: () => void;
       weather?: WeatherService;
@@ -165,16 +168,31 @@ const apps =
     },
   });
 runtime.apps = apps;
+const inputsPlatform = createPlatform(() => createInputsPlatform(window), runtime.platforms?.inputs);
 const inputs =
   hotData?.inputs ||
   createInputsService({
-    platform: createPlatform(() => createInputsPlatform(window), runtime.platforms?.inputs),
+    platform: inputsPlatform,
     settings,
     timers: window,
     translate: (key, values) => runtime.translate(key, values),
     toast: (message) => runtime.toast(message),
   });
 runtime.inputs = inputs;
+const nowPlaying =
+  hotData?.nowPlaying ||
+  createNowPlayingService({
+    platform: inputsPlatform,
+    inputs,
+    timers: window,
+    now: () => Date.now(),
+    record: (event, data) => {
+      window.AeroDiagnostics?.record(event, data);
+      window.AeroDiagnostics?.flush();
+    },
+  });
+runtime.nowPlaying = nowPlaying;
+nowPlaying.start();
 const network =
   hotData?.network ||
   createNetworkService({
@@ -352,6 +370,7 @@ try {
       hotData.backgrounds = backgrounds.getState();
       hotData.apps = apps;
       hotData.inputs = inputs;
+      hotData.nowPlaying = nowPlaying;
       hotData.homewatch = homewatch;
       hotData.nativeNavigation = nativeNavigation;
       hotData.clock = clock;

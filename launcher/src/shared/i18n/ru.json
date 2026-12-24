@@ -440,5 +440,6 @@
   "inputs.statusStyle": "Состояние подключения",
   "inputs.statusStyleText": "Текст",
   "inputs.statusStyleLights": "Индикаторы",
-  "inputs.statusStyleNone": "Нет"
+  "inputs.statusStyleNone": "Нет",
+  "home.nowPlaying": "Сейчас играет"
 }

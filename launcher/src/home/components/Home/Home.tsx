@@ -5,6 +5,7 @@ import { getHomeLayout, usesHomeAppRail } from "../../../shared/homeLayout";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
+import { getFeaturedInput } from "../../../shared/inputs/featuredInput";
 import { getHomeLayoutView } from "../../layouts/homeLayoutViews";
 import { getHomeTiles, inputTileKey } from "../../state/homeTiles";
 import type { HomeEnvironment } from "../../types";
@@ -15,6 +16,8 @@ import { ContinueWatchingRow } from "../ContinueWatchingRow/ContinueWatchingRow"
 import { HomeControl } from "../HomeControl/HomeControl";
 import { HomeHeader } from "../HomeHeader/HomeHeader";
 import { InputDock } from "../InputDock/InputDock";
+import { NowPlayingTile } from "../NowPlayingTile/NowPlayingTile";
+import nowPlayingStyles from "../NowPlayingTile/NowPlayingTile.module.css";
 import { RenameInputDialog } from "../RenameInputDialog/RenameInputDialog";
 
 import styles from "./Home.module.css";
@@ -38,7 +41,10 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const onHome = page === "home";
   const scrollMode = onHome ? definition.scroll : "offset";
   const unifiedInputs = settings.inputsPlacement === "apps";
-  const tileInputs = unifiedInputs ? inputs : [];
+  const featured = getFeaturedInput(inputs);
+  // The live input has a row of its own, so the other places list the rest.
+  const listedInputs = featured ? inputs.filter((source) => source !== featured) : inputs;
+  const tileInputs = unifiedInputs ? listedInputs : [];
   const visibleHome = getHomeTiles({
     draft,
     apps: settings.homeInitialized ? settings.home : [env.runtime.config.FIREPLACE_ID],
@@ -50,7 +56,8 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const dockInputs =
     onHome &&
     definition.dockInputsWhenSpaceAllows &&
-    inputs.length > 0 &&
+    listedInputs.length > 0 &&
+    !featured &&
     !unifiedInputs &&
     !showContinueWatching &&
     visibleHome.length > 0 &&
@@ -116,13 +123,13 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
       ),
     },
     inputs: {
-      visible: onHome && inputs.length > 0 && !unifiedInputs,
+      visible: onHome && listedInputs.length > 0 && !unifiedInputs,
       content: (
         <InputDock
           key="inputs"
           env={env}
           // Not rendered while tiles stand in, so only the tiles register under the input keys.
-          inputs={unifiedInputs ? [] : inputs}
+          inputs={unifiedInputs ? [] : listedInputs}
           visible={onHome && !unifiedInputs}
           showHeading={settings.showInputsHeading}
         />
@@ -165,6 +172,16 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
               style={scrollMode === "offset" ? { transform: `translate3d(0, ${-scroll}px, 0)` } : undefined}
             >
               <div class={styles.page} data-home-page data-page={page} data-docked={dockInputs ? "true" : "false"}>
+                {onHome && featured && (
+                  <section
+                    class={nowPlayingStyles.row}
+                    data-home-section="nowPlaying"
+                    data-rail={usesHomeAppRail(settings) ? "true" : "false"}
+                    aria-label={t("home.nowPlaying")}
+                  >
+                    <NowPlayingTile key={inputTileKey(featured)} env={env} source={featured} />
+                  </section>
+                )}
                 <Sections definition={definition} env={env} sections={homeSections} />
                 <AppGrid
                   env={env}

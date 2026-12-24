@@ -440,5 +440,6 @@
   "inputs.statusStyle": "Verbindungsstatus",
   "inputs.statusStyleText": "Text",
   "inputs.statusStyleLights": "Lämpchen",
-  "inputs.statusStyleNone": "Keine"
+  "inputs.statusStyleNone": "Keine",
+  "home.nowPlaying": "Läuft gerade"
 }

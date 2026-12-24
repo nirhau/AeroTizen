@@ -440,5 +440,6 @@
   "inputs.statusStyle": "Connection status",
   "inputs.statusStyleText": "Text",
   "inputs.statusStyleLights": "Lights",
-  "inputs.statusStyleNone": "None"
+  "inputs.statusStyleNone": "None",
+  "home.nowPlaying": "Now Playing"
 }

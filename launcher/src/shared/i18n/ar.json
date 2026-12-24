@@ -440,5 +440,6 @@
   "inputs.statusStyle": "حالة الاتصال",
   "inputs.statusStyleText": "نص",
   "inputs.statusStyleLights": "أضواء",
-  "inputs.statusStyleNone": "بدون"
+  "inputs.statusStyleNone": "بدون",
+  "home.nowPlaying": "يُعرض الآن"
 }
