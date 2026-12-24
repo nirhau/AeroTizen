@@ -142,10 +142,6 @@
       --input-status-border: var(--input-live-status-border, rgba(191, 212, 255, 0.25));
     }
 
-    &[data-status="pinned"] {
-      --input-status-text: var(--input-pinned-status-text, #dce9ff);
-    }
-
     &[data-focused="true"] {
       --input-text: var(--input-focus-text);
       --input-icon-text: var(--input-focus-icon-text, var(--input-focus-text));
@@ -232,5 +228,20 @@
     -webkit-margin-end: 5px;
     border-radius: 50%;
     background: currentColor;
+  }
+}
+
+.pin {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  -webkit-margin-start: 5px;
+  vertical-align: -0.1em;
+  opacity: 0.75;
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 }

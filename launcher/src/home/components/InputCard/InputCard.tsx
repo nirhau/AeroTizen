@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-preact";
-import { Gamepad2, HdmiPort, Monitor, RectangleEllipsis, Tv } from "lucide-preact";
+import { Gamepad2, HdmiPort, Monitor, Pin, RectangleEllipsis, Tv } from "lucide-preact";
 
 import type { InputSource } from "../../../contracts/launcher";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
@@ -29,7 +29,7 @@ export const InputCard = ({
   const { t } = useTranslation();
   const port = env.runtime.inputs.portName(source);
   const label = env.runtime.inputs.label(source, source.type === "TV" ? t("inputs.liveTv") : undefined);
-  const { kind, status, statusLabel, disconnected } = getInputPresentation(source, label, {
+  const { kind, status, statusLabel, disconnected, pinned } = getInputPresentation(source, label, {
     recognized: Boolean(env.runtime.inputs.hasRecognizedDevice?.(source)),
     pinned: Boolean(env.runtime.inputs.alwaysVisible?.(source)),
   });
@@ -51,6 +51,11 @@ export const InputCard = ({
       </span>
       <span class={styles.status} data-input-part="status">
         {t(statusLabel)}
+        {pinned ? (
+          <span class={styles.pin} data-pinned>
+            <Icon icon={Pin} />
+          </span>
+        ) : null}
       </span>
       <div class={styles.label + " " + text.truncate} data-input-part="label">
         {label}

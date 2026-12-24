@@ -29,6 +29,7 @@ test("Live TV keeps its own artwork and status regardless of its label or capabi
     kind: "tv",
     status: "live",
     statusLabel: "TV",
+    pinned: true,
     disconnected: false,
   });
 });
@@ -47,21 +48,22 @@ test("input artwork recognizes device names and preserves the priority of overla
   }
 });
 
-test("input status uses active, connected, recognized and pinned priority in that order", () => {
+test("input status uses active, connected, recognized priority, whether pinned or not", () => {
   const capabilities = { pinned: true, recognized: true };
   assert.equal(input({ type: "HDMI", active: true, connected: true }, "", capabilities).status, "active");
   assert.equal(input({ type: "HDMI", connected: true }, "", capabilities).status, "connected");
   assert.equal(input({ type: "HDMI", connected: false }, "", capabilities).status, "recognized");
-  assert.equal(input({ type: "HDMI", connected: false }, "", { pinned: true }).status, "pinned");
+  assert.equal(input({ type: "HDMI", connected: false }, "", { pinned: true }).status, "empty");
+  assert.equal(input({ type: "HDMI", connected: false }, "", { pinned: true }).pinned, true);
   assert.equal(input({ type: "HDMI", connected: false }).statusLabel, "OFF");
 });
 
-test("only an explicitly disconnected input without an override gets disconnected styling", () => {
+test("only an explicitly disconnected input without a recognised device gets disconnected styling", () => {
   assert.equal(input({ type: "HDMI" }).disconnected, false);
   assert.equal(input({ type: "HDMI", connected: false }).disconnected, true);
   assert.equal(input({ type: "HDMI", connected: false, active: true }).disconnected, false);
   assert.equal(input({ type: "HDMI", connected: false }, "", { recognized: true }).disconnected, false);
-  assert.equal(input({ type: "HDMI", connected: false }, "", { pinned: true }).disconnected, false);
+  assert.equal(input({ type: "HDMI", connected: false }, "", { pinned: true }).disconnected, true);
 });
 
 test("Wi-Fi signal tiers retain their strict threshold boundaries", () => {

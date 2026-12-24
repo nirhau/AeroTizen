@@ -1,7 +1,10 @@
+import { Pin } from "lucide-preact";
+
 import type { InputSource } from "../../../contracts/launcher";
 import { AppCard } from "../../../shared/components/AppCard/AppCard";
 import { useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { Icon } from "../../../shared/icons/Icon/Icon";
 import { getInputPresentation } from "../../presentation/inputs";
 import { getInputArtwork } from "../../presentation/inputTiles";
 import { inputTileKey } from "../../state/homeTiles";
@@ -21,7 +24,7 @@ export const InputTile = ({ env, source }: { env: HomeEnvironment; source: Input
   const key = inputTileKey(source);
   const isMoving = useStoreSelector(env.state, (state) => state.moving === key);
   const label = env.runtime.inputs.label(source, source.type === "TV" ? t("inputs.liveTv") : undefined);
-  const { kind, status, statusLabel, disconnected } = getInputPresentation(source, label, {
+  const { kind, status, statusLabel, disconnected, pinned } = getInputPresentation(source, label, {
     recognized: Boolean(env.runtime.inputs.hasRecognizedDevice?.(source)),
     pinned: Boolean(env.runtime.inputs.alwaysVisible?.(source)),
   });
@@ -53,7 +56,14 @@ export const InputTile = ({ env, source }: { env: HomeEnvironment; source: Input
         </HomeControl>
       )}
     >
-      <span class={styles.status}>{t(statusLabel)}</span>
+      <span class={styles.status}>
+        {t(statusLabel)}
+        {pinned ? (
+          <span class={styles.pin} data-pinned>
+            <Icon icon={Pin} />
+          </span>
+        ) : null}
+      </span>
       {isMoving ? <ReorderControls env={env} id={key} /> : null}
     </AppCard>
   );

@@ -11,7 +11,6 @@ const STATUS_LABELS = {
   active: "inputs.status.active",
   connected: "inputs.status.connected",
   recognized: "inputs.status.recognized",
-  pinned: "inputs.status.pinned",
   empty: "inputs.status.empty",
 } as const;
 
@@ -34,9 +33,6 @@ const getStatus = (source: InputSource, capabilities: Capabilities): keyof typeo
   if (capabilities.recognized) {
     return "recognized";
   }
-  if (capabilities.pinned) {
-    return "pinned";
-  }
   return "empty";
 };
 
@@ -48,6 +44,8 @@ export const getInputPresentation = (source: InputSource, label: string, capabil
     kind,
     status,
     statusLabel: STATUS_LABELS[status],
-    disconnected: source.connected === false && !source.active && !capabilities.recognized && !capabilities.pinned,
+    // Pinning keeps a port on screen; it says nothing about what is connected to it.
+    pinned: capabilities.pinned,
+    disconnected: source.connected === false && !source.active && !capabilities.recognized,
   };
 };
