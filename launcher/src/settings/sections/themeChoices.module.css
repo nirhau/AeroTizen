@@ -1,0 +1,174 @@
+/* Every theme's button wears that theme, whichever theme is active. The values mirror
+   css/theme-*.css, set as the variables ChoiceOption already draws with. */
+.themed {
+  &[data-focused="true"][data-settings-choice="true"] {
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 5px rgb(0 0 0 / 60%);
+  }
+
+  &[aria-pressed="true"]::after {
+    content: "\2713";
+    margin-left: 8px;
+  }
+}
+
+[dir="rtl"] .themed[aria-pressed="true"]::after {
+  margin-right: 8px;
+  margin-left: 0;
+}
+
+.classic {
+  --control-radius: 17px;
+  --surface-control: linear-gradient(rgb(236 242 255 / 8%), rgb(236 242 255 / 8%)), #1c1c1e;
+  --choice-focused-surface: linear-gradient(rgb(236 242 255 / 8%), rgb(236 242 255 / 8%)), #1c1c1e;
+  --border-control: rgb(124 92 255 / 75%);
+  --control-text: #fff;
+  --control-focused-text: #fff;
+  --choice-selected-surface: #7c5cff;
+  --choice-selected-border: #7c5cff;
+  --choice-selected-text: #fff;
+
+  font-family: "Roboto", "Noto Sans Hebrew", SamsungOne, Arial, sans-serif;
+  font-weight: 400;
+}
+
+.glass {
+  --control-radius: 17px;
+  --surface-control:
+    linear-gradient(rgb(236 242 255 / 8%), rgb(236 242 255 / 8%)),
+    linear-gradient(160deg, #626a78 0%, #333b4a 13%, #232b39 51%, #151a25 100%);
+  --choice-focused-surface:
+    linear-gradient(rgb(236 242 255 / 8%), rgb(236 242 255 / 8%)),
+    linear-gradient(160deg, #626a78 0%, #333b4a 13%, #232b39 51%, #151a25 100%);
+  --border-control: rgb(255 255 255 / 45%);
+  --control-text: #fff;
+  --control-focused-text: #fff;
+  --choice-selected-surface:
+    linear-gradient(rgb(189 218 255 / 30%), rgb(189 218 255 / 30%)),
+    linear-gradient(160deg, #626a78 0%, #333b4a 13%, #232b39 51%, #151a25 100%);
+  --choice-selected-border: #c9e1ff;
+  --choice-selected-text: #fff;
+
+  font-family: "Roboto", "Noto Sans Hebrew", SamsungOne, Arial, sans-serif;
+  font-weight: 400;
+}
+
+.pop {
+  --control-radius: 17px;
+  --surface-control: #f5edf1;
+  --choice-focused-surface: #f5edf1;
+  --border-control: #ff2d78;
+  --control-text: #1a1220;
+  --control-focused-text: #1a1220;
+  --choice-selected-surface: #d70e5a;
+  --choice-selected-border: #d70e5a;
+  --choice-selected-text: #fff;
+
+  font-family: "Nunito", "Noto Sans Hebrew", Arial, sans-serif;
+  font-weight: 600;
+}
+
+.frost {
+  --control-radius: 17px;
+  --surface-control: #f4f3f8;
+  --choice-focused-surface: #f4f3f8;
+  --border-control: #c3c5d0;
+  --control-text: #1d1f26;
+  --control-focused-text: #1d1f26;
+  --choice-selected-surface: #1d1f26;
+  --choice-selected-border: #1d1f26;
+  --choice-selected-text: #fff;
+
+  font-family: "Jost", "Tajawal", "Noto Sans Hebrew", Arial, sans-serif;
+  font-weight: 400;
+}
+
+.gloss {
+  --control-radius: 17px;
+  --surface-control:
+    linear-gradient(rgb(255 255 255 / 6%), rgb(255 255 255 / 6%)),
+    linear-gradient(160deg, #40143c 0%, #16081c 50%, #0c0a24 100%);
+  --choice-focused-surface:
+    linear-gradient(rgb(255 255 255 / 6%), rgb(255 255 255 / 6%)),
+    linear-gradient(160deg, #40143c 0%, #16081c 50%, #0c0a24 100%);
+  --border-control: rgb(255 122 89 / 75%);
+  --control-text: #fff7f3;
+  --control-focused-text: #fff7f3;
+  --choice-selected-surface: linear-gradient(120deg, #cc4129 0%, #b0329f 52%, #4155f0 100%);
+  --choice-selected-border: rgb(255 255 255 / 30%);
+  --choice-selected-text: #fff;
+
+  font-family: "Google Sans", "Noto Sans Hebrew", Arial, sans-serif;
+  font-weight: 600;
+}
+
+.amethyst {
+  --control-radius: 17px;
+  --surface-control:
+    linear-gradient(rgb(255 255 255 / 5%), rgb(255 255 255 / 5%)),
+    linear-gradient(160deg, #483172 0%, #211338 45%, #10091d 100%);
+  --choice-focused-surface:
+    linear-gradient(rgb(255 255 255 / 5%), rgb(255 255 255 / 5%)),
+    linear-gradient(160deg, #483172 0%, #211338 45%, #10091d 100%);
+  --border-control: rgb(196 169 255 / 60%);
+  --control-text: #f6f1ff;
+  --control-focused-text: #f6f1ff;
+  --choice-selected-surface:
+    linear-gradient(rgb(196 169 255 / 30%), rgb(196 169 255 / 30%)),
+    linear-gradient(160deg, #483172 0%, #211338 45%, #10091d 100%);
+  --choice-selected-border: #c4a9ff;
+  --choice-selected-text: #fff;
+
+  font-family: "Manrope", "Changa", "Noto Sans Hebrew", Arial, sans-serif;
+  font-weight: 400;
+}
+
+.mint {
+  --control-radius: 17px;
+  --surface-control: #26282c;
+  --choice-focused-surface: #26282c;
+  --border-control: rgb(25 227 177 / 75%);
+  --control-text: #f4f6f7;
+  --control-focused-text: #f4f6f7;
+  --choice-selected-surface: linear-gradient(90deg, #19e3b1, #15c9e0);
+  --choice-selected-border: #19e3b1;
+  --choice-selected-text: #05211b;
+
+  font-family: "Noto Sans KR", "Alexandria", "Noto Sans Hebrew", Arial, sans-serif;
+  font-weight: 400;
+}
+
+.halo {
+  --control-radius: 17px;
+  --surface-control:
+    linear-gradient(rgb(160 255 225 / 6%), rgb(160 255 225 / 6%)),
+    linear-gradient(160deg, #0c3a34 0%, #041a1a 40%, #020e0f 100%);
+  --choice-focused-surface:
+    linear-gradient(rgb(160 255 225 / 6%), rgb(160 255 225 / 6%)),
+    linear-gradient(160deg, #0c3a34 0%, #041a1a 40%, #020e0f 100%);
+  --border-control: rgb(95 245 181 / 70%);
+  --control-text: #effcf7;
+  --control-focused-text: #effcf7;
+  --choice-selected-surface: #fff;
+  --choice-selected-border: #fff;
+  --choice-selected-text: #03201a;
+
+  font-family: "Nunito", "Alan Sans", "Noto Sans Hebrew", Arial, sans-serif;
+  font-weight: 700;
+}
+
+.retro {
+  --control-radius: 14px;
+  --surface-control: #30261f;
+  --choice-focused-surface: #4a3a22;
+  --border-control: rgb(255 236 208 / 12%);
+  --control-text: #fff4e0;
+  --control-focused-text: #fff4e0;
+  --choice-selected-surface: #c9341a;
+  --choice-selected-border: #c9341a;
+  --choice-selected-text: #fff;
+
+  font-family: "Jost", "Tajawal", SamsungOne, Arial, sans-serif;
+  font-weight: 400;
+}

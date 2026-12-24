@@ -1,0 +1,19 @@
+.previews [data-settings-choice="true"] {
+  height: auto;
+  padding: 14px 8px 10px;
+
+  > span {
+    display: block;
+  }
+}
+
+.drawing,
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drawing {
+  margin-bottom: 8px;
+}

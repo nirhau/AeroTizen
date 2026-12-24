@@ -1,41 +1,55 @@
 import { APP_CARD_SIZE_OPTIONS } from "../../shared/apps/appCardSizes";
 import { getHomeLayout, HOME_LAYOUT_OPTIONS } from "../../shared/homeLayout";
 import { useTranslation } from "../../shared/i18n/useTranslation";
+import { ArrangementDrawing } from "../components/AppearancePreviews/ArrangementDrawing";
+import { IconStyleDrawing } from "../components/AppearancePreviews/IconStyleDrawing";
+import { LayoutDrawing } from "../components/AppearancePreviews/LayoutDrawing";
 import { ChoiceGroup } from "../components/ChoiceGroup";
 import { type NamePlacement, NamePlacementChoice } from "../components/NamePlacementChoice/NamePlacementChoice";
+import { PreviewChoice } from "../components/PreviewChoice/PreviewChoice";
 import { SettingsField } from "../components/SettingsField/SettingsField";
 import { SettingsToggle } from "../components/SettingsToggle/SettingsToggle";
 import type { SettingsSectionProps } from "../types";
 
-const APPEARANCE_OPTIONS = [
-  { value: "classic", labelKey: "appearance.classic" },
-  { value: "glass", labelKey: "appearance.glass" },
-  { value: "pop", labelKey: "appearance.pop" },
-  { value: "frost", labelKey: "appearance.frost" },
-  { value: "gloss", labelKey: "appearance.gloss" },
-  { value: "amethyst", labelKey: "appearance.amethyst" },
-  { value: "mint", labelKey: "appearance.mint" },
-  { value: "halo", labelKey: "appearance.halo" },
-  { value: "retro", labelKey: "appearance.retro" },
-] as const;
+import styles from "./AppearanceSettings.module.css";
+import themeStyles from "./themeChoices.module.css";
+
+const APPEARANCE_OPTIONS = (
+  [
+    { value: "classic", labelKey: "appearance.classic" },
+    { value: "glass", labelKey: "appearance.glass" },
+    { value: "pop", labelKey: "appearance.pop" },
+    { value: "frost", labelKey: "appearance.frost" },
+    { value: "gloss", labelKey: "appearance.gloss" },
+    { value: "amethyst", labelKey: "appearance.amethyst" },
+    { value: "mint", labelKey: "appearance.mint" },
+    { value: "halo", labelKey: "appearance.halo" },
+    { value: "retro", labelKey: "appearance.retro" },
+  ] as const
+).map((option) => ({ ...option, class: themeStyles.themed + " " + themeStyles[option.value] }));
+
+const LAYOUT_PREVIEW_OPTIONS = HOME_LAYOUT_OPTIONS.map((option) => ({
+  ...option,
+  drawing: <LayoutDrawing layout={option.value} />,
+}));
 
 const HOME_APP_LAYOUT_OPTIONS = [
-  { value: "grid", labelKey: "appearance.grid" },
-  { value: "scroll", labelKey: "appearance.scroll" },
+  { value: "grid", labelKey: "appearance.grid", drawing: <ArrangementDrawing arrangement="grid" /> },
+  { value: "scroll", labelKey: "appearance.scroll", drawing: <ArrangementDrawing arrangement="scroll" /> },
 ] as const;
 
 const APP_ICON_STYLE_OPTIONS = [
-  { value: "fill", labelKey: "appearance.iconsLarge" },
-  { value: "compact", labelKey: "appearance.iconsSmall" },
+  { value: "fill", labelKey: "appearance.iconsLarge", drawing: <IconStyleDrawing iconStyle="fill" /> },
+  { value: "compact", labelKey: "appearance.iconsSmall", drawing: <IconStyleDrawing iconStyle="compact" /> },
 ] as const;
 
 const APP_NAME_SIZE_OPTIONS = [
-  { value: "100", labelKey: "appearance.tiny" },
-  { value: "115", labelKey: "appearance.verySmall" },
-  { value: "130", labelKey: "appearance.small" },
-  { value: "145", labelKey: "appearance.medium" },
-  { value: "165", labelKey: "appearance.large" },
-  { value: "200", labelKey: "appearance.veryLarge" },
+  { value: "100", labelKey: "appearance.tiny", labelClass: styles.name100 },
+  { value: "115", labelKey: "appearance.verySmall", labelClass: styles.name115 },
+  { value: "130", labelKey: "appearance.small", labelClass: styles.name130 },
+  { value: "145", labelKey: "appearance.medium", labelClass: styles.name145 },
+  { value: "165", labelKey: "appearance.large", labelClass: styles.name165 },
+  { value: "200", labelKey: "appearance.veryLarge", labelClass: styles.name200 },
 ] as const;
 
 export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) => {
@@ -55,12 +69,12 @@ export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) 
   };
   return (
     <>
-      <SettingsField title={t("appearance.launcherLayout")}>
-        <ChoiceGroup
+      <SettingsField title={t("appearance.launcherLayout")} topAligned>
+        <PreviewChoice
           id="home-layout"
           label={t("appearance.launcherLayout")}
           value={settings.homeLayout}
-          options={HOME_LAYOUT_OPTIONS}
+          options={LAYOUT_PREVIEW_OPTIONS}
           onSelect={actions.setHomeLayout}
         />
       </SettingsField>
@@ -82,8 +96,8 @@ export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) 
           onSelect={(value) => actions.setHomeCardColumns(Number(value))}
         />
       </SettingsField>
-      <SettingsField title={t("appearance.homeLayout")} hidden={appArrangement !== "preference"}>
-        <ChoiceGroup
+      <SettingsField title={t("appearance.homeLayout")} hidden={appArrangement !== "preference"} topAligned>
+        <PreviewChoice
           id="home-app-layout"
           label={t("appearance.homeLayout")}
           value={settings.homeAppLayout}
@@ -91,8 +105,8 @@ export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) 
           onSelect={actions.setHomeAppLayout}
         />
       </SettingsField>
-      <SettingsField title={t("appearance.appIcons")} description={t("appearance.appIconsHint")}>
-        <ChoiceGroup
+      <SettingsField title={t("appearance.appIcons")} topAligned>
+        <PreviewChoice
           id="app-icon-style"
           label={t("appearance.appIcons")}
           value={settings.appIconStyle}

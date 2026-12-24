@@ -8,7 +8,14 @@ interface Props<T extends string | boolean> {
   id: string;
   label: string;
   onSelect: (value: T) => void;
-  options: ReadonlyArray<{ readonly value: T } & ({ readonly label: string } | { readonly labelKey: MessageKey })>;
+  options: ReadonlyArray<
+    {
+      readonly value: T;
+      // Classes that restyle one option, or only its label.
+      readonly class?: string;
+      readonly labelClass?: string;
+    } & ({ readonly label: string } | { readonly labelKey: MessageKey })
+  >;
   value: T;
 }
 
@@ -22,9 +29,10 @@ export const ChoiceGroup = <T extends string | boolean>({ id, value, options, on
           id={id + ":" + option.value}
           selected={value === option.value}
           fill
+          class={option.class}
           onSelect={() => onSelect(option.value)}
         >
-          {"labelKey" in option ? t(option.labelKey) : option.label}
+          <span class={option.labelClass}>{"labelKey" in option ? t(option.labelKey) : option.label}</span>
         </ChoiceOption>
       ))}
     </ControlGroup>

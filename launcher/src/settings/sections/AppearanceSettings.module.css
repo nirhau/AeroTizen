@@ -1,0 +1,33 @@
+/* Each name size is written at its own size; the buttons keep theirs. */
+.name100,
+.name115,
+.name130,
+.name145,
+.name165,
+.name200 {
+  line-height: 1.2;
+}
+
+.name100 {
+  font-size: 0.8em;
+}
+
+.name115 {
+  font-size: 0.9em;
+}
+
+.name130 {
+  font-size: 1em;
+}
+
+.name145 {
+  font-size: 1.1em;
+}
+
+.name165 {
+  font-size: 1.2em;
+}
+
+.name200 {
+  font-size: 1.35em;
+}

@@ -10,6 +10,7 @@ interface Props {
   ariaLabel?: string;
   busy?: boolean;
   children: ComponentChildren;
+  class?: string;
   controls?: string;
   disabled?: boolean;
   expanded?: boolean;
@@ -26,6 +27,7 @@ export const ChoiceOption = ({
   selected = false,
   onSelect,
   children,
+  class: className,
   inline = false,
   truncate = false,
   busy,
@@ -38,7 +40,7 @@ export const ChoiceOption = ({
 }: Props) => {
   return (
     <SettingsControl
-      class={styles.option}
+      class={className ? styles.option + " " + className : styles.option}
       focusKey={id}
       role="button"
       data-settings-choice="true"
