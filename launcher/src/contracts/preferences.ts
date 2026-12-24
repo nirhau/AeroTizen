@@ -44,6 +44,8 @@ export interface SettingsValues {
   homeCardColumns: number;
   homeLayout: HomeLayoutId;
   inputNames: Record<string, string>;
+  // Inputs sit in their own row, or as tiles after the Home apps.
+  inputsPlacement: "dock" | "apps";
   language: string;
   numerals: "latn" | "arab";
   performanceMode: boolean;

@@ -428,5 +428,8 @@
   "appearance.nameBelow": "Abaixo do bloco",
   "appearance.nameSize": "Tamanho do nome",
   "appearance.nameNone": "Nenhum",
-  "appearance.nameSample": "App"
+  "appearance.nameSample": "App",
+  "inputs.placement": "Posição das entradas",
+  "inputs.placementDock": "Linha própria",
+  "inputs.placementApps": "Junto aos apps"
 }

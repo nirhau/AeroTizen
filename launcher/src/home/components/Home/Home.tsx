@@ -39,11 +39,14 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const visibleHome = home.filter(
     (id) => id === env.runtime.config.FIREPLACE_ID || !ready || apps.some((app) => app.id === id),
   );
+  const unifiedInputs = settings.inputsPlacement === "apps";
+  const tileInputs = unifiedInputs ? inputs : [];
   const showContinueWatching = onHome && settings.continueWatching && items.length > 0;
   const dockInputs =
     onHome &&
     definition.dockInputsWhenSpaceAllows &&
     inputs.length > 0 &&
+    !unifiedInputs &&
     !showContinueWatching &&
     visibleHome.length > 0 &&
     (usesHomeAppRail(settings) || visibleHome.length <= settings.homeCardColumns);
@@ -68,6 +71,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
     settings.homeCardColumns,
     settings.homeAppLayout,
     settings.homeLayout,
+    settings.inputsPlacement,
     settings.continueWatching,
     settings.continueWatchingCoverArt,
     settings.clockLayout,
@@ -75,12 +79,13 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   ]);
   const homeSections = {
     apps: {
-      visible: onHome && visibleHome.length > 0,
+      visible: onHome && visibleHome.length + tileInputs.length > 0,
       content: (
         <AppGrid
           key="apps"
           env={env}
           ids={visibleHome}
+          inputs={onHome ? tileInputs : undefined}
           apps={apps}
           settings={settings}
           page="home"
@@ -105,9 +110,15 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
       ),
     },
     inputs: {
-      visible: onHome && inputs.length > 0,
+      visible: onHome && inputs.length > 0 && !unifiedInputs,
       content: (
-        <InputDock key="inputs" env={env} inputs={inputs} visible={onHome} showHeading={settings.showInputsHeading} />
+        <InputDock
+          key="inputs"
+          env={env}
+          inputs={inputs}
+          visible={onHome && !unifiedInputs}
+          showHeading={settings.showInputsHeading}
+        />
       ),
     },
   };

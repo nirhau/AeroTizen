@@ -47,6 +47,7 @@ export const createCardEnvironment = (selected = "", presentation: Partial<AppPr
     settings: { ...createStore({
       appIconStyle: "fill",
       appNamePosition: "inside",
+      inputsPlacement: "dock",
       appNameSize: "100",
       showAppNames: false,
       ...settings,

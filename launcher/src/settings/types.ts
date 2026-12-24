@@ -94,6 +94,7 @@ export interface SettingsActions {
   setHomeCardColumns(columns: number): void;
   setHomeLayout(layout: SettingsValues["homeLayout"]): void;
   setInputsHeadingVisible(visible: boolean): void;
+  setInputsPlacement(placement: SettingsSnapshot["inputsPlacement"]): void;
   setLiveTvVisible(visible: boolean): void;
   setLocation(location: WeatherLocation | null): void;
   setLocationVisible(visible: boolean): void;

@@ -1,4 +1,4 @@
-import type { InstalledApp } from "../../../contracts/launcher";
+import type { InputSource, InstalledApp } from "../../../contracts/launcher";
 import type { SettingsSnapshot } from "../../../contracts/preferences";
 import { getAppGridColumns } from "../../../shared/apps/appCardSizes";
 import { usesHomeAppRail } from "../../../shared/homeLayout";
@@ -8,12 +8,14 @@ import { AppCard } from "../AppCard";
 import { AppStoreCard } from "../AppStoreCard/AppStoreCard";
 import { FireplaceCard } from "../FireplaceCard/FireplaceCard";
 import { HorizontalScroller } from "../HorizontalScroller/HorizontalScroller";
+import { InputTile } from "../InputTile/InputTile";
 
 import styles from "./AppGrid.module.css";
 
 export const AppGrid = ({
   env,
   ids,
+  inputs = [],
   apps,
   settings,
   page,
@@ -23,6 +25,7 @@ export const AppGrid = ({
 }: {
   env: HomeEnvironment;
   ids: readonly string[];
+  inputs?: readonly InputSource[];
   apps: readonly InstalledApp[];
   settings: SettingsSnapshot;
   page: Page;
@@ -67,6 +70,9 @@ export const AppGrid = ({
           />
         );
       })}
+      {inputs.map((source) => (
+        <InputTile key={env.runtime.inputs.portName(source)} env={env} source={source} />
+      ))}
     </HorizontalScroller>
   );
 };

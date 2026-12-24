@@ -428,5 +428,8 @@
   "appearance.nameBelow": "Under de Chachle",
   "appearance.nameSize": "Grössi vom Name",
   "appearance.nameNone": "Ohni",
-  "appearance.nameSample": "App"
+  "appearance.nameSample": "App",
+  "inputs.placement": "Wo d Iigäng sind",
+  "inputs.placementDock": "Eigeni Ziile",
+  "inputs.placementApps": "Bi de Apps"
 }

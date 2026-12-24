@@ -1,7 +1,6 @@
 import { APP_CARD_SIZE_OPTIONS } from "../../shared/apps/appCardSizes";
 import { getHomeLayout, HOME_LAYOUT_OPTIONS } from "../../shared/homeLayout";
 import { useTranslation } from "../../shared/i18n/useTranslation";
-import { ArrangementDrawing } from "../components/AppearancePreviews/ArrangementDrawing";
 import { IconStyleDrawing } from "../components/AppearancePreviews/IconStyleDrawing";
 import { LayoutDrawing } from "../components/AppearancePreviews/LayoutDrawing";
 import { ChoiceGroup } from "../components/ChoiceGroup";
@@ -28,14 +27,9 @@ const APPEARANCE_OPTIONS = (
   ] as const
 ).map((option) => ({ ...option, class: themeStyles.themed + " " + themeStyles[option.value] }));
 
-const LAYOUT_PREVIEW_OPTIONS = HOME_LAYOUT_OPTIONS.map((option) => ({
-  ...option,
-  drawing: <LayoutDrawing layout={option.value} />,
-}));
-
 const HOME_APP_LAYOUT_OPTIONS = [
-  { value: "grid", labelKey: "appearance.grid", drawing: <ArrangementDrawing arrangement="grid" /> },
-  { value: "scroll", labelKey: "appearance.scroll", drawing: <ArrangementDrawing arrangement="scroll" /> },
+  { value: "grid", labelKey: "appearance.grid" },
+  { value: "scroll", labelKey: "appearance.scroll" },
 ] as const;
 
 const APP_ICON_STYLE_OPTIONS = [
@@ -74,7 +68,16 @@ export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) 
           id="home-layout"
           label={t("appearance.launcherLayout")}
           value={settings.homeLayout}
-          options={LAYOUT_PREVIEW_OPTIONS}
+          options={HOME_LAYOUT_OPTIONS.map((option) => ({
+            ...option,
+            drawing: (
+              <LayoutDrawing
+                layout={option.value}
+                arrangement={settings.homeAppLayout}
+                inputs={settings.inputsPlacement}
+              />
+            ),
+          }))}
           onSelect={actions.setHomeLayout}
         />
       </SettingsField>
@@ -101,7 +104,10 @@ export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) 
           id="home-app-layout"
           label={t("appearance.homeLayout")}
           value={settings.homeAppLayout}
-          options={HOME_APP_LAYOUT_OPTIONS}
+          options={HOME_APP_LAYOUT_OPTIONS.map((option) => ({
+            ...option,
+            drawing: <LayoutDrawing layout="standard" arrangement={option.value} inputs={settings.inputsPlacement} />,
+          }))}
           onSelect={actions.setHomeAppLayout}
         />
       </SettingsField>

@@ -428,5 +428,8 @@
   "appearance.nameBelow": "Below the tile",
   "appearance.nameSize": "Name size",
   "appearance.nameNone": "None",
-  "appearance.nameSample": "App"
+  "appearance.nameSample": "App",
+  "inputs.placement": "Inputs position",
+  "inputs.placementDock": "Own row",
+  "inputs.placementApps": "With the apps"
 }

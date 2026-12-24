@@ -428,5 +428,8 @@
   "appearance.nameBelow": "أسفل البلاطة",
   "appearance.nameSize": "حجم الاسم",
   "appearance.nameNone": "بدون",
-  "appearance.nameSample": "تطبيق"
+  "appearance.nameSample": "تطبيق",
+  "inputs.placement": "موضع المداخل",
+  "inputs.placementDock": "صف منفصل",
+  "inputs.placementApps": "مع التطبيقات"
 }

@@ -428,5 +428,8 @@
   "appearance.nameBelow": "Sous la tuile",
   "appearance.nameSize": "Taille du nom",
   "appearance.nameNone": "Aucun",
-  "appearance.nameSample": "Appli"
+  "appearance.nameSample": "Appli",
+  "inputs.placement": "Position des entrées",
+  "inputs.placementDock": "Ligne séparée",
+  "inputs.placementApps": "Avec les applications"
 }

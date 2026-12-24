@@ -428,5 +428,8 @@
   "appearance.nameBelow": "מתחת לאריח",
   "appearance.nameSize": "גודל השם",
   "appearance.nameNone": "ללא",
-  "appearance.nameSample": "אפליקציה"
+  "appearance.nameSample": "אפליקציה",
+  "inputs.placement": "מיקום המקורות",
+  "inputs.placementDock": "שורה נפרדת",
+  "inputs.placementApps": "עם האפליקציות"
 }

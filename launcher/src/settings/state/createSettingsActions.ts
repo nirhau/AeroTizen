@@ -120,6 +120,7 @@ export const createSettingsActions = (
     setInputsHeadingVisible: (showInputsHeading) => commit({ showInputsHeading }),
     setAppIconStyle: (appIconStyle) => commit({ appIconStyle }),
     setAppNamePosition: (appNamePosition) => commit({ appNamePosition }),
+    setInputsPlacement: (inputsPlacement) => commit({ inputsPlacement }),
     setAppNameSize: (appNameSize) => commit({ appNameSize }),
     setAppNamesVisible: (showAppNames) => commit({ showAppNames }),
     setLiveTvVisible: (showLiveTv) => commit({ showLiveTv }),

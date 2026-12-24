@@ -39,6 +39,7 @@ export const DEFAULT_SETTINGS: SettingsDefaults = {
   showLiveTv: true,
   appIconStyle: "fill",
   appNamePosition: "inside",
+  inputsPlacement: "dock",
   appNameSize: "100",
   showAppNames: false,
   hideDisconnectedHdmi: false,

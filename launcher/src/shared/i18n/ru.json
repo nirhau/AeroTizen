@@ -428,5 +428,8 @@
   "appearance.nameBelow": "Под плиткой",
   "appearance.nameSize": "Размер названия",
   "appearance.nameNone": "Нет",
-  "appearance.nameSample": "Приложение"
+  "appearance.nameSample": "Приложение",
+  "inputs.placement": "Расположение входов",
+  "inputs.placementDock": "Отдельный ряд",
+  "inputs.placementApps": "Вместе с приложениями"
 }

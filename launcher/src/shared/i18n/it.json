@@ -428,5 +428,8 @@
   "appearance.nameBelow": "Sotto il riquadro",
   "appearance.nameSize": "Dimensione del nome",
   "appearance.nameNone": "Nessuno",
-  "appearance.nameSample": "App"
+  "appearance.nameSample": "App",
+  "inputs.placement": "Posizione degli ingressi",
+  "inputs.placementDock": "Riga separata",
+  "inputs.placementApps": "Con le app"
 }

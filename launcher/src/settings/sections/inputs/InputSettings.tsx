@@ -1,5 +1,7 @@
 import type { InputOption } from "../../../contracts/launcher";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
+import { LayoutDrawing } from "../../components/AppearancePreviews/LayoutDrawing";
+import { PreviewChoice } from "../../components/PreviewChoice/PreviewChoice";
 import { SettingsField } from "../../components/SettingsField/SettingsField";
 import { SettingsSection } from "../../components/SettingsSection/SettingsSection";
 import { SettingsToggle } from "../../components/SettingsToggle/SettingsToggle";
@@ -16,8 +18,22 @@ interface Props extends SettingsSectionProps {
 export const InputSettings = ({ settings, actions, inputs }: Props) => {
   const { t } = useTranslation();
   const { services } = useSettingsEnvironment();
+  const placement = (value: "dock" | "apps", labelKey: "inputs.placementDock" | "inputs.placementApps") => ({
+    value,
+    labelKey,
+    drawing: <LayoutDrawing layout="standard" arrangement={settings.homeAppLayout} inputs={value} />,
+  });
   return (
     <>
+      <SettingsField title={t("inputs.placement")} topAligned>
+        <PreviewChoice
+          id="inputs-placement"
+          label={t("inputs.placement")}
+          value={settings.inputsPlacement}
+          options={[placement("dock", "inputs.placementDock"), placement("apps", "inputs.placementApps")]}
+          onSelect={actions.setInputsPlacement}
+        />
+      </SettingsField>
       <SettingsField title={t("inputs.liveTv")} description={t("inputs.liveTvHint")}>
         <SettingsToggle
           focusKey="live-tv-visibility"
@@ -26,7 +42,7 @@ export const InputSettings = ({ settings, actions, inputs }: Props) => {
           onChange={actions.setLiveTvVisible}
         />
       </SettingsField>
-      <SettingsField title={t("inputs.showHeading")}>
+      <SettingsField title={t("inputs.showHeading")} hidden={settings.inputsPlacement === "apps"}>
         <SettingsToggle
           focusKey="inputs-heading-visibility"
           label={t("inputs.showHeading")}

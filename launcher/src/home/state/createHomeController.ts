@@ -180,6 +180,7 @@ export const createHomeController = (
   const ids = () =>
     state.getSnapshot().page === "home" ? homeIds() : inventory.getSnapshot().apps.map((app) => app.id);
   const scrollApps = () => state.getSnapshot().page === "home" && usesHomeAppRail(settings.getSnapshot());
+  const unifiedInputs = () => settings.getSnapshot().inputsPlacement === "apps";
   const getScroller = (key: string) => {
     if (key.startsWith("continue:")) {
       return {
@@ -188,7 +189,8 @@ export const createHomeController = (
         offset: "continueOffset",
       } as const;
     }
-    if (key.startsWith("app:") && scrollApps()) {
+    const inAppRow = key.startsWith("app:") || (key.startsWith("input:") && unifiedInputs());
+    if (inAppRow && scrollApps()) {
       return { track: env.appItems.current, viewport: env.appViewport.current, offset: "appOffset" } as const;
     }
     return null;
@@ -199,6 +201,10 @@ export const createHomeController = (
     const { page } = state.getSnapshot();
     const columns = getAppGridColumns(preferences.homeCardColumns, page);
     const appKeys = ids().map((id) => "app:" + id);
+    // Inputs shown as tiles continue the app grid, so they move and wrap with it.
+    if (page === "home" && unifiedInputs()) {
+      appKeys.push(...inventory.getSnapshot().inputs.map(sourceKey));
+    }
     const all = page === "apps" ? [ADD_APPS_KEY, ...appKeys] : appKeys;
     const rowLength = scrollApps() ? Math.max(1, all.length) : columns;
     const appRows = Array.from({ length: Math.ceil(all.length / rowLength) }, (_, index) =>
@@ -216,7 +222,7 @@ export const createHomeController = (
     const { items, inputs } = inventory.getSnapshot();
     const continueRows =
       preferences.continueWatching && items.length ? [items.map((item) => "continue:" + item.key)] : [];
-    const inputRows = inputs.length ? [inputs.map(sourceKey)] : [];
+    const inputRows = inputs.length && !unifiedInputs() ? [inputs.map(sourceKey)] : [];
     const layout = getHomeLayout(preferences.homeLayout);
     const sectionRows = { apps: appRows, continueWatching: continueRows, inputs: inputRows };
     for (const section of [...layout.main, ...layout.belowFold]) {

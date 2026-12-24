@@ -1,0 +1,19 @@
+.tile[data-disconnected="true"]:not([data-focused="true"]) {
+  opacity: 0.55;
+}
+
+.status {
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: calc(var(--app-card-size) * 0.05);
+  color: #fff;
+  background: rgb(0 0 0 / 55%);
+}
+
+[dir="rtl"] .status {
+  right: auto;
+  left: 8%;
+}
