@@ -15,6 +15,7 @@ import { ContinueWatchingRow } from "../ContinueWatchingRow/ContinueWatchingRow"
 import { HomeControl } from "../HomeControl/HomeControl";
 import { HomeHeader } from "../HomeHeader/HomeHeader";
 import { InputDock } from "../InputDock/InputDock";
+import { RenameInputDialog } from "../RenameInputDialog/RenameInputDialog";
 
 import styles from "./Home.module.css";
 
@@ -197,6 +198,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
         </div>
       </div>
       <AppActionsMenu env={env} />
+      <RenameInputDialog env={env} />
     </div>
   );
 };

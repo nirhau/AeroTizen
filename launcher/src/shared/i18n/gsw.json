@@ -431,5 +431,10 @@
   "appearance.nameSample": "App",
   "inputs.placement": "Wo d Iigäng sind",
   "inputs.placementDock": "Eigeni Ziile",
-  "inputs.placementApps": "Bi de Apps"
+  "inputs.placementApps": "Bi de Apps",
+  "home.pinInput": "Aahefte",
+  "home.unpinInput": "Löse",
+  "home.renameInput": "Umbenänne",
+  "home.inputPinned": "{{input}} bliibt sichtbar, au wänn trännti Iigäng usblände sind",
+  "home.inputUnpinned": "{{input}} isch nümm aaghäftet"
 }

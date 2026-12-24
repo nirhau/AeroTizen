@@ -431,5 +431,10 @@
   "appearance.nameSample": "App",
   "inputs.placement": "Position der Eingänge",
   "inputs.placementDock": "Eigene Zeile",
-  "inputs.placementApps": "Bei den Apps"
+  "inputs.placementApps": "Bei den Apps",
+  "home.pinInput": "Anheften",
+  "home.unpinInput": "Lösen",
+  "home.renameInput": "Umbenennen",
+  "home.inputPinned": "{{input}} bleibt sichtbar, auch wenn getrennte Eingänge ausgeblendet sind",
+  "home.inputUnpinned": "{{input}} ist nicht mehr angeheftet"
 }

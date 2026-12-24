@@ -30,6 +30,7 @@ const harness = (extra: { choices?: readonly HomeMenuChoice[]; node?: string } =
     page: "home",
     selected: "app:demo",
     menu: null,
+    renaming: null,
     moving: null,
     draft: null,
     appOffset: 0,

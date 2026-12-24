@@ -431,5 +431,10 @@
   "appearance.nameSample": "Приложение",
   "inputs.placement": "Расположение входов",
   "inputs.placementDock": "Отдельный ряд",
-  "inputs.placementApps": "Вместе с приложениями"
+  "inputs.placementApps": "Вместе с приложениями",
+  "home.pinInput": "Закрепить",
+  "home.unpinInput": "Открепить",
+  "home.renameInput": "Переименовать",
+  "home.inputPinned": "{{input}} останется виден, даже когда отключённые входы скрыты",
+  "home.inputUnpinned": "{{input}} больше не закреплён"
 }

@@ -431,5 +431,10 @@
   "appearance.nameSample": "App",
   "inputs.placement": "Posizione degli ingressi",
   "inputs.placementDock": "Riga separata",
-  "inputs.placementApps": "Con le app"
+  "inputs.placementApps": "Con le app",
+  "home.pinInput": "Fissa",
+  "home.unpinInput": "Rimuovi fissaggio",
+  "home.renameInput": "Rinomina",
+  "home.inputPinned": "{{input}} resta visibile anche con gli ingressi scollegati nascosti",
+  "home.inputUnpinned": "{{input}} non è più fissato"
 }

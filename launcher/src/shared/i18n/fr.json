@@ -431,5 +431,10 @@
   "appearance.nameSample": "Appli",
   "inputs.placement": "Position des entrées",
   "inputs.placementDock": "Ligne séparée",
-  "inputs.placementApps": "Avec les applications"
+  "inputs.placementApps": "Avec les applications",
+  "home.pinInput": "Épingler",
+  "home.unpinInput": "Désépingler",
+  "home.renameInput": "Renommer",
+  "home.inputPinned": "{{input}} reste visible même quand les entrées déconnectées sont masquées",
+  "home.inputUnpinned": "{{input}} n’est plus épinglé"
 }

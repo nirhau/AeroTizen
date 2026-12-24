@@ -15,7 +15,7 @@ export interface Inventory {
 }
 export type Page = "home" | "apps";
 export interface HomeMenuChoice {
-  readonly action: "add" | "remove" | "move";
+  readonly action: "add" | "remove" | "move" | "pin" | "unpin" | "rename";
   readonly label: MessageKey;
 }
 export interface HomeState {
@@ -27,6 +27,8 @@ export interface HomeState {
   readonly menu: Readonly<{ id: string }> | null;
   readonly moving: string | null;
   readonly page: Page;
+  // The input tile key whose name is being edited.
+  readonly renaming: string | null;
   readonly scroll: number;
   readonly selected: string;
 }
@@ -40,6 +42,7 @@ export interface HomeEnvironment {
   continueViewport: RefObject<HTMLDivElement>;
   describe(app: InstalledApp): AppPresentation;
   dismiss(): void;
+  finishRename(name: string | null): void;
   inventory: Store<Inventory>;
   menuChoices(): readonly HomeMenuChoice[];
   nodes: Map<string, HTMLElement>;

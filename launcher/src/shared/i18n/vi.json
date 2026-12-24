@@ -431,5 +431,10 @@
   "appearance.nameSample": "App",
   "inputs.placement": "Inputs position",
   "inputs.placementDock": "Own row",
-  "inputs.placementApps": "With the apps"
+  "inputs.placementApps": "With the apps",
+  "home.pinInput": "Pin",
+  "home.unpinInput": "Unpin",
+  "home.renameInput": "Rename",
+  "home.inputPinned": "{{input}} stays even when disconnected inputs are hidden",
+  "home.inputUnpinned": "{{input}} is no longer pinned"
 }

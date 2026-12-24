@@ -431,5 +431,10 @@
   "appearance.nameSample": "App",
   "inputs.placement": "Posição das entradas",
   "inputs.placementDock": "Linha própria",
-  "inputs.placementApps": "Junto aos apps"
+  "inputs.placementApps": "Junto aos apps",
+  "home.pinInput": "Fixar",
+  "home.unpinInput": "Desafixar",
+  "home.renameInput": "Renomear",
+  "home.inputPinned": "{{input}} continua visível mesmo com as entradas desconectadas ocultas",
+  "home.inputUnpinned": "{{input}} não está mais fixada"
 }

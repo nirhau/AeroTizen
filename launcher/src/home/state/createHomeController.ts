@@ -21,8 +21,11 @@ const HOME_MENU_CHOICES = [
   { action: "remove", label: "home.removeFromHome" },
 ] as const;
 const CONTINUE_PREFIX = "continue:";
-// An input cannot be removed from Home, only moved.
-const INPUT_MENU_CHOICES = [{ action: "move", label: "home.move" }] as const;
+// An input cannot be removed from Home. It moves only when it shares the app row.
+const INPUT_MOVE_CHOICE = { action: "move", label: "home.move" } as const;
+const INPUT_PIN_CHOICE = { action: "pin", label: "home.pinInput" } as const;
+const INPUT_UNPIN_CHOICE = { action: "unpin", label: "home.unpinInput" } as const;
+const INPUT_RENAME_CHOICE = { action: "rename", label: "home.renameInput" } as const;
 const toTileKey = (id: string) => (isInputKey(id) ? id : "app:" + id);
 const CONTINUE_MENU_CHOICES = [{ action: "remove", label: "continue.removeItem" }] as const;
 const APP_MENU_CHOICES = {
@@ -136,7 +139,7 @@ const getVerticalColumn = ({
 export const createHomeController = (
   env: Omit<
     HomeEnvironment,
-    "bridge" | "state" | "select" | "activate" | "showPage" | "choose" | "dismiss" | "menuChoices"
+    "bridge" | "state" | "select" | "activate" | "showPage" | "choose" | "dismiss" | "menuChoices" | "finishRename"
   >,
   transaction: (action: () => void) => void,
 ) => {
@@ -152,6 +155,7 @@ export const createHomeController = (
     moving: null,
     draft: null,
     menu: null,
+    renaming: null,
   });
   let timer: number | undefined;
   let enterDown = false;
@@ -240,6 +244,29 @@ export const createHomeController = (
     }
     return { allRows, scroll: layout.scroll };
   };
+  const findInput = (key: string) => inventory.getSnapshot().inputs.find((source) => inputTileKey(source) === key);
+  const inputChoices = (key: string): readonly HomeMenuChoice[] => {
+    const source = findInput(key);
+    const pinned = settings.getSnapshot().hdmiKeepVisible[String(source?.number)] === true;
+    return [
+      ...(unifiedInputs() ? [INPUT_MOVE_CHOICE] : []),
+      // Only HDMI ports can be hidden for being disconnected, so only they can be pinned.
+      ...(source?.type === "HDMI" ? [pinned ? INPUT_UNPIN_CHOICE : INPUT_PIN_CHOICE] : []),
+      INPUT_RENAME_CHOICE,
+    ];
+  };
+  const setPinned = (key: string, pinned: boolean) => {
+    const source = findInput(key);
+    if (!source) {
+      return;
+    }
+    settings.update({
+      hdmiKeepVisible: { ...settings.getSnapshot().hdmiKeepVisible, [String(source.number)]: pinned },
+    });
+    runtime.toast(
+      runtime.translate(pinned ? "home.inputPinned" : "home.inputUnpinned", { input: runtime.inputs.label(source) }),
+    );
+  };
   const focus = (withinRow = false) => {
     if (document.hidden || runtime.settingsUi?.isOpen()) {
       update({ active: false });
@@ -254,6 +281,9 @@ export const createHomeController = (
     if (pending.menu && !pending.menu.id.startsWith(CONTINUE_PREFIX) && !ids().includes(pending.menu.id)) {
       update({ menu: null });
       cancelPress();
+    }
+    if (pending.renaming && !findInput(pending.renaming)) {
+      update({ renaming: null });
     }
     const { allRows: list, scroll: scrollMode } = rows();
     const old = state.getSnapshot().selected;
@@ -354,7 +384,14 @@ export const createHomeController = (
     navigated = true;
     cancelPress();
     endMove();
-    update({ page, appsEndOffset: 0, scroll: 0, menu: null, selected: page === "home" ? "home-tab" : "apps-tab" });
+    update({
+      page,
+      appsEndOffset: 0,
+      scroll: 0,
+      menu: null,
+      renaming: null,
+      selected: page === "home" ? "home-tab" : "apps-tab",
+    });
     focus();
   };
   const activate = (key: string) => {
@@ -398,8 +435,9 @@ export const createHomeController = (
     if (state.getSnapshot().menu?.id.startsWith(CONTINUE_PREFIX)) {
       return CONTINUE_MENU_CHOICES;
     }
-    if (isInputKey(state.getSnapshot().menu?.id || "")) {
-      return INPUT_MENU_CHOICES;
+    const id = state.getSnapshot().menu?.id || "";
+    if (isInputKey(id)) {
+      return inputChoices(id);
     }
     if (state.getSnapshot().page === "home") {
       return HOME_MENU_CHOICES;
@@ -428,6 +466,15 @@ export const createHomeController = (
       focus();
       return;
     }
+    if (choice.action === "pin" || choice.action === "unpin") {
+      setPinned(menu.id, choice.action === "pin");
+      focus();
+      return;
+    }
+    if (choice.action === "rename") {
+      update({ renaming: menu.id });
+      return;
+    }
     if (choice.action === "move") {
       update({ moving: menu.id, draft: [...homeTiles()] });
       env.showMoveInstructions();
@@ -450,6 +497,21 @@ export const createHomeController = (
       const firstInput = inventory.getSnapshot().inputs[0];
       const fallback = firstInput ? inputTileKey(firstInput) : "home-tab";
       update({ selected: nextApp ? toTileKey(nextApp) : fallback });
+    }
+    focus();
+  };
+  // A null name leaves the saved one alone; an empty name returns to the TV's own.
+  const finishRename = (name: string | null) => {
+    const key = state.getSnapshot().renaming;
+    const source = key ? findInput(key) : undefined;
+    update({ renaming: null });
+    if (source && name !== null) {
+      const port = runtime.inputs.portName(source);
+      const { [port]: previous, ...others } = settings.getSnapshot().inputNames;
+      const next = name.trim();
+      if ((previous || "") !== next) {
+        settings.update({ inputNames: next ? { ...others, [port]: next } : others });
+      }
     }
     focus();
   };
@@ -494,7 +556,7 @@ export const createHomeController = (
           timer = undefined;
           if (enterDown && selected.startsWith("app:")) {
             update({ menu: { id: selected.slice(4) } });
-          } else if (enterDown && isInputKey(selected) && unifiedInputs() && current.page === "home") {
+          } else if (enterDown && isInputKey(selected)) {
             update({ menu: { id: selected } });
           } else if (enterDown && selected.startsWith(CONTINUE_PREFIX)) {
             update({ menu: { id: selected } });
@@ -570,10 +632,10 @@ export const createHomeController = (
     focus,
     blur() {
       cancelPress();
-      update({ active: false, menu: null });
+      update({ active: false, menu: null, renaming: null });
     },
     keydown,
     keyup,
   };
-  return { ...env, state, bridge, select, activate, showPage, choose, dismiss, menuChoices };
+  return { ...env, state, bridge, select, activate, showPage, choose, dismiss, finishRename, menuChoices };
 };

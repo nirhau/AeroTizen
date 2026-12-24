@@ -431,5 +431,10 @@
   "appearance.nameSample": "تطبيق",
   "inputs.placement": "موضع المداخل",
   "inputs.placementDock": "صف منفصل",
-  "inputs.placementApps": "مع التطبيقات"
+  "inputs.placementApps": "مع التطبيقات",
+  "home.pinInput": "تثبيت",
+  "home.unpinInput": "إلغاء التثبيت",
+  "home.renameInput": "إعادة تسمية",
+  "home.inputPinned": "سيبقى {{input}} ظاهرًا حتى عند إخفاء المداخل غير المتصلة",
+  "home.inputUnpinned": "لم يعد {{input}} مثبتًا"
 }

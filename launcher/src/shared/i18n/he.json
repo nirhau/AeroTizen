@@ -431,5 +431,10 @@
   "appearance.nameSample": "אפליקציה",
   "inputs.placement": "מיקום המקורות",
   "inputs.placementDock": "שורה נפרדת",
-  "inputs.placementApps": "עם האפליקציות"
+  "inputs.placementApps": "עם האפליקציות",
+  "home.pinInput": "נעיצה",
+  "home.unpinInput": "ביטול נעיצה",
+  "home.renameInput": "שינוי שם",
+  "home.inputPinned": "{{input}} יוצג גם כשמסתירים מקורות מנותקים",
+  "home.inputUnpinned": "{{input}} כבר לא נעוץ"
 }
