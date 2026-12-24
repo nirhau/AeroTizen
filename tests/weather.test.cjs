@@ -21,7 +21,7 @@ const london = {
 const boston = { name: "Boston", latitude: 42.3584, longitude: -71.0598, country_code: "US" };
 const conditions = (temp = 12) => ({ current: { temperature_2m: temp, weather_code: 3 } });
 
-function harness({ saved, settings = {}, blockedStorage = false, now = NOW } = {}) {
+function harness({ saved, settings = {}, blockedStorage = false, now = NOW, language = "en" } = {}) {
   const requests = [],
     intervals = new Map(),
     storage = new Map();
@@ -109,6 +109,7 @@ function harness({ saved, settings = {}, blockedStorage = false, now = NOW } = {
     storage: context.localStorage,
     now: () => clock,
     timers: context,
+    geocodingLanguage: () => language,
   });
   return {
     weather,
@@ -1391,4 +1392,61 @@ test("a forecast without a usable daily range still publishes the next sunset", 
   assert.equal(h.weather.getSnapshot().high, null);
   assert.equal(h.weather.getSnapshot().low, null);
   assert.equal(h.weather.getSnapshot().nextSun, "sunset");
+});
+
+test("Hebrew searches ask geocoding for Hebrew names and keep the chosen name", () => {
+  const h = harness({ language: "he" });
+  let found;
+  h.weather.searchLocations("תל אביב", (result) => {
+    found = result;
+  });
+  const url = new URL(h.requests[0].url);
+  assert.equal(url.searchParams.get("name"), "תל אביב");
+  assert.equal(url.searchParams.get("language"), "he");
+  h.requests[0].respond({
+    results: [{ name: "תל אביב-יפו", latitude: 32.08, longitude: 34.78, country_code: "IL", country: "ישראל" }],
+  });
+  assert.equal(found[0].name, "תל אביב-יפו");
+  assert.equal(found[0].label, "תל אביב-יפו, ישראל");
+});
+
+test("Hebrew automatic location shows the Hebrew city and falls back to the IP city name", () => {
+  const h = harness({ language: "he" });
+  h.start();
+  h.requests[0].respond({ city: "Haifa", latitude: 32.8, longitude: 35, country_code: "IL" });
+  const lookup = new URL(h.requests[1].url);
+  assert.equal(lookup.hostname, "geocoding-api.open-meteo.com");
+  assert.equal(lookup.searchParams.get("name"), "Haifa");
+  assert.equal(lookup.searchParams.get("language"), "he");
+  h.requests[1].respond({
+    results: [
+      { name: "Heipang", latitude: 9, longitude: 9, country_code: "NG" },
+      { name: "חיפה", latitude: 32.8, longitude: 35, country_code: "IL" },
+    ],
+  });
+  h.requests[2].respond(conditions());
+  assert.equal(h.weather.getSnapshot().city, "חיפה");
+  assert.equal(h.cached().source, "auto:he");
+
+  const fallback = harness({ language: "he" });
+  fallback.start();
+  fallback.requests[0].respond({ city: "Petah Tikva", latitude: 32, longitude: 34.9, country_code: "IL" });
+  assert.equal(new URL(fallback.requests[1].url).searchParams.get("name"), "Petah Tikva");
+  fallback.requests[1].respond({});
+  assert.equal(new URL(fallback.requests[2].url).searchParams.get("name"), "Petah");
+  fallback.requests[2].respond({
+    results: [
+      { name: "Petahunan", latitude: -7.5, longitude: 109.5, country_code: "ID" },
+      { name: "פתח תקווה", latitude: 32.09, longitude: 34.89, country_code: "IL" },
+    ],
+  });
+  fallback.requests[3].respond(conditions());
+  assert.equal(fallback.weather.getSnapshot().city, "פתח תקווה");
+
+  const unmatched = harness({ language: "he" });
+  unmatched.start();
+  unmatched.requests[0].respond({ city: "Nowhereville", latitude: 32, longitude: 34.9, country_code: "IL" });
+  unmatched.requests[1].respond({ results: [{ name: "אילת", latitude: 29.55, longitude: 34.95, country_code: "IL" }] });
+  unmatched.requests[2].respond(conditions());
+  assert.equal(unmatched.weather.getSnapshot().city, "Nowhereville");
 });

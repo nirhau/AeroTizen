@@ -12,7 +12,7 @@ import { normalizeSettings } from "./preferences/normalizeSettings";
 
 export interface SettingsServiceOptions {
   defaults?: Partial<SettingsDefaults>;
-  locale: { timeFormat(): "12" | "24"; tempUnit(): "C" | "F" };
+  locale: { timeFormat(): "12" | "24"; tempUnit(language?: string): "C" | "F" };
   speedRange: { MIN: number; MAX: number };
   storage: Pick<Storage, "getItem" | "setItem">;
   storageKey: string;

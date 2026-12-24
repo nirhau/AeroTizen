@@ -21,6 +21,11 @@ const CACHE_KEY = "aerotizen.weather.v2";
 const FORECAST_FIELDS =
   "&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min";
 const REFRESH_INTERVAL_MS = 20 * 60 * 1000;
+const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search?name=";
+const DEFAULT_GEOCODING_LANGUAGE = "en";
+const GEOCODING_RESULT_COUNT = 5;
+const MAX_LOCAL_PLACE_DISTANCE_KM = 30;
+const KM_PER_DEGREE = 111;
 
 // Free IP location services, tried in order until one answers. ipapi.co now often answers
 // browsers with a bot check instead of JSON, so automatic weather needs a fallback.
@@ -48,6 +53,29 @@ interface WeatherOptions {
   readonly wallpaper: boolean;
 }
 
+const nearestPlace = (
+  places: readonly (Record<string, unknown> | null)[],
+  from: { latitude: number; longitude: number },
+) => {
+  const distanceKm = (place: { latitude: number; longitude: number }) =>
+    Math.hypot(
+      (place.latitude - from.latitude) * KM_PER_DEGREE,
+      (place.longitude - from.longitude) * KM_PER_DEGREE * Math.cos((from.latitude * Math.PI) / 180),
+    );
+  let nearest: { name: string; km: number } | undefined;
+  for (const place of places) {
+    const coordinates = locationCoordinates(place);
+    if (!place || !coordinates || typeof place.name !== "string" || !place.name.trim()) {
+      continue;
+    }
+    const km = distanceKm(coordinates);
+    if (km <= MAX_LOCAL_PLACE_DISTANCE_KM && (!nearest || km < nearest.km)) {
+      nearest = { name: place.name, km };
+    }
+  }
+  return nearest;
+};
+
 export const createWeatherService = ({
   platform,
   settings,
@@ -55,6 +83,7 @@ export const createWeatherService = ({
   storage,
   now,
   timers,
+  geocodingLanguage = () => DEFAULT_GEOCODING_LANGUAGE,
 }: {
   platform: WeatherPlatform;
   settings: Pick<SettingsStore, "getSnapshot" | "subscribe">;
@@ -62,6 +91,8 @@ export const createWeatherService = ({
   storage: Pick<Storage, "getItem" | "setItem">;
   now: () => number;
   timers: Pick<Window, "setInterval" | "clearInterval">;
+  /** Language for place names from Open-Meteo geocoding; also lets searches match that language. */
+  geocodingLanguage?: () => string;
 }): WeatherService => {
   const listeners = new Set<() => void>();
   const automaticRequests = new Set<() => void>();
@@ -77,6 +108,13 @@ export const createWeatherService = ({
   let requestOptions: WeatherOptions | undefined;
   let lastRefresh: { source: string; unit: TemperatureUnit; at: number } | undefined;
 
+  const geocodingUrl = (name: string, count: number, language: string) =>
+    GEOCODING_URL + encodeURIComponent(name) + "&count=" + count + "&language=" + language + "&format=json";
+  // The automatic place name is localised, so a language change must refetch it.
+  const automaticSource = () => {
+    const language = geocodingLanguage();
+    return language === DEFAULT_GEOCODING_LANGUAGE ? "auto" : "auto:" + language;
+  };
   const options = (): WeatherOptions => {
     const values = settings.getSnapshot();
     const location = values.weatherLocation;
@@ -85,7 +123,7 @@ export const createWeatherService = ({
     return {
       unit: values.tempUnit === "F" ? "F" : "C",
       geo,
-      source: geo ? JSON.stringify([geo.latitude, geo.longitude, geo.name, geo.country_code]) : "auto",
+      source: geo ? JSON.stringify([geo.latitude, geo.longitude, geo.name, geo.country_code]) : automaticSource(),
       visible: values.showWeather !== false,
       wallpaper: values.weatherPhoto === true,
       fetch: values.showWeather !== false || values.weatherPhoto === true,
@@ -244,6 +282,44 @@ export const createWeatherService = ({
         automaticRequests,
       );
     };
+    // IP lookups report English city names, which may be spelled differently from the localised
+    // gazetteer. Match the closest same-country place for the whole name, then for its first word.
+    const localiseCity = (value: unknown) => {
+      const language = geocodingLanguage();
+      const geo = record(value);
+      const city = text(geo?.city);
+      const coordinates = locationCoordinates(value);
+      if (language === DEFAULT_GEOCODING_LANGUAGE || !geo || !city || !coordinates) {
+        forecast(value);
+        return;
+      }
+      const queries = [...new Set([city, city.split(/\s+/)[0]])];
+      const lookup = (index: number) => {
+        if (index >= queries.length) {
+          forecast(value);
+          return;
+        }
+        requestJSON(
+          geocodingUrl(queries[index], GEOCODING_RESULT_COUNT, language),
+          (found) => {
+            const results = record(found)?.results;
+            const match = Array.isArray(results)
+              ? nearestPlace(
+                  results.map(record).filter((place) => place?.country_code === geo.country_code),
+                  coordinates,
+                )
+              : undefined;
+            if (match) {
+              forecast({ ...geo, name: match.name });
+            } else {
+              lookup(index + 1);
+            }
+          },
+          automaticRequests,
+        );
+      };
+      lookup(0);
+    };
     const locate = (index: number) => {
       const service = IP_LOCATIONS[index];
       if (!service) {
@@ -258,7 +334,7 @@ export const createWeatherService = ({
           const found = record(data);
           const geo = found ? service.read(found) : null;
           if (locationCoordinates(geo)) {
-            forecast(geo);
+            localiseCity(geo);
           } else {
             locate(index + 1);
           }
@@ -331,9 +407,7 @@ export const createWeatherService = ({
         return () => undefined;
       }
       return requestJSON(
-        "https://geocoding-api.open-meteo.com/v1/search?name=" +
-          encodeURIComponent(text) +
-          "&count=5&language=en&format=json",
+        geocodingUrl(text, GEOCODING_RESULT_COUNT, geocodingLanguage()),
         (value) => {
           const data = record(value);
           if (!data || data.error || (data.results && !Array.isArray(data.results))) {

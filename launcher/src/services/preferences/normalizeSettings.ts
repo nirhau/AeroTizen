@@ -60,7 +60,7 @@ const location = (value: unknown): WeatherLocation | null => {
 export const normalizeSettings = (
   value: unknown,
   defaults: SettingsDefaults,
-  locale: { timeFormat(): "12" | "24"; tempUnit(): "C" | "F" },
+  locale: { timeFormat(): "12" | "24"; tempUnit(language?: string): "C" | "F" },
   speedRange: { MIN: number; MAX: number },
 ): SettingsPreferences => {
   const saved = record(value);
@@ -93,7 +93,10 @@ export const normalizeSettings = (
     showTime: boolean(data.showTime, defaults.showTime),
     showDate: boolean(data.showDate, defaults.showDate),
     showNetwork: boolean(data.showNetwork, defaults.showNetwork),
-    tempUnit: data.tempUnit === "C" || data.tempUnit === "F" ? data.tempUnit : defaults.tempUnit || locale.tempUnit(),
+    tempUnit:
+      data.tempUnit === "C" || data.tempUnit === "F"
+        ? data.tempUnit
+        : defaults.tempUnit || locale.tempUnit(text(data.language, defaults.language)),
     timeZone: choice(data.timeZone, ["tv", "weather"] as const, defaults.timeZone),
     weatherLocation: location(data.weatherLocation),
     weatherShowLocation: boolean(data.weatherShowLocation, defaults.weatherShowLocation),

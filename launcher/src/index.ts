@@ -55,6 +55,7 @@ import { mountSettings } from "./settings/index";
 import { appCatalog } from "./shared/apps/appCatalog";
 import { createRecordStorage } from "./shared/createRecordStorage";
 import { confirmFinishedUpdate, readFinishedUpdate } from "./shared/storedLauncher";
+import { resolveLanguage } from "./shared/i18n/catalogues";
 
 const createPlatform = <Platform>(create: () => Platform, override?: (platform: Platform) => Platform) => {
   const platform = create();
@@ -136,8 +137,15 @@ const settings =
     speedRange: runtime.config.SPEED,
     locale: {
       timeFormat: clock.defaultTimeFormat,
-      tempUnit: () =>
-        defaultTemperatureUnit(navigator.languages?.length ? navigator.languages : [navigator.language], Intl),
+      // Choosing Hebrew in the launcher implies Israel, which uses Celsius, even in a browser with a US locale.
+      tempUnit: (language) =>
+        defaultTemperatureUnit(
+          [
+            ...(language === "he" ? ["he-IL"] : []),
+            ...(navigator.languages?.length ? navigator.languages : [navigator.language]),
+          ],
+          Intl,
+        ),
     },
   });
 runtime.settings = settings;
@@ -193,6 +201,14 @@ const weather =
     },
     now: () => Date.now(),
     timers: window,
+    // Open-Meteo place names and searches are localised for Hebrew only.
+    geocodingLanguage: () =>
+      resolveLanguage(
+        settings.getSnapshot().language,
+        navigator.languages?.length ? navigator.languages : [navigator.language],
+      ) === "he"
+        ? "he"
+        : "en",
   });
 runtime.weather = weather;
 const continueWatching =
