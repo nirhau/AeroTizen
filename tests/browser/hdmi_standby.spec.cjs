@@ -127,7 +127,7 @@ async function mockInput(page, { sourceType = "HDMI" } = {}) {
   );
   await page.goto("/");
   await expect(page).toHaveTitle("aerotizen");
-  if (sourceType === "HDMI") await expect(page.locator("[data-input-card]")).toHaveAttribute("data-status", "active");
+  if (sourceType === "HDMI") await expect(page.getByRole("region", { name: "Now Playing" })).toBeVisible();
 }
 const exitKey = "ESC";
 test(`remote ${exitKey} exits embedded Live TV fallback and restores Home control`, async ({ page }) => {
@@ -163,7 +163,7 @@ test("unplug clears ACTIVE and a stale visible tile cannot open a black input", 
   await page.evaluate(() => {
     window.inputTest.connected = false;
   });
-  await page.getByRole("button", { name: "HDMI 1", exact: true }).click();
+  await page.getByRole("region", { name: "Now Playing" }).getByRole("button", { name: /HDMI 1/ }).click();
   await expect(page.locator("[data-input-card]")).toHaveAttribute("data-status", "empty");
   await expect(page.locator("#toast")).toHaveText("Could not show HDMI 1");
   await expect(page.locator("body")).not.toHaveClass(/\btv\b/);

@@ -77,7 +77,8 @@ test("draws the current input once the tile rests, and takes it away when covere
 test("takes the picture away when the input is off, but not during full-screen playback", () => {
   const off = createHarness();
   vi.advanceTimersByTime(SETTLE_MS);
-  off.update({ sources: [{ ...PC, connected: false, active: false }] });
+  // Some firmware keeps the old active flag after an unplug. Never preview it.
+  off.update({ sources: [{ ...PC, connected: false, active: true }] });
   vi.advanceTimersByTime(SETTLE_MS);
   expect(off.calls).toEqual(["show 100", "hide"]);
 
