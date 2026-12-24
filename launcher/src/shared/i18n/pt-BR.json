@@ -436,5 +436,9 @@
   "home.unpinInput": "Desafixar",
   "home.renameInput": "Renomear",
   "home.inputPinned": "{{input}} continua visível mesmo com as entradas desconectadas ocultas",
-  "home.inputUnpinned": "{{input}} não está mais fixada"
+  "home.inputUnpinned": "{{input}} não está mais fixada",
+  "inputs.statusStyle": "Status da conexão",
+  "inputs.statusStyleText": "Texto",
+  "inputs.statusStyleLights": "Luzes",
+  "inputs.statusStyleNone": "Nenhum"
 }

@@ -436,5 +436,9 @@
   "home.unpinInput": "Löse",
   "home.renameInput": "Umbenänne",
   "home.inputPinned": "{{input}} bliibt sichtbar, au wänn trännti Iigäng usblände sind",
-  "home.inputUnpinned": "{{input}} isch nümm aaghäftet"
+  "home.inputUnpinned": "{{input}} isch nümm aaghäftet",
+  "inputs.statusStyle": "Verbindigsstatus",
+  "inputs.statusStyleText": "Text",
+  "inputs.statusStyleLights": "Lämpli",
+  "inputs.statusStyleNone": "Keini"
 }

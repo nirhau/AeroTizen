@@ -49,6 +49,7 @@ export const createCardEnvironment = (selected = "", presentation: Partial<AppPr
       appIconStyle: "fill",
       appNamePosition: "inside",
       inputsPlacement: "dock",
+      inputStatusStyle: "text",
       inputSlots: {},
       appNameSize: "100",
       showAppNames: false,

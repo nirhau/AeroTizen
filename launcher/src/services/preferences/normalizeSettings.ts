@@ -128,6 +128,7 @@ export const normalizeSettings = (
     appIconStyle: choice(data.appIconStyle, ["fill", "compact"] as const, defaults.appIconStyle),
     appNamePosition: choice(data.appNamePosition, ["inside", "below"] as const, defaults.appNamePosition),
     inputsPlacement: choice(data.inputsPlacement, ["dock", "apps"] as const, defaults.inputsPlacement),
+    inputStatusStyle: choice(data.inputStatusStyle, ["text", "lights", "none"] as const, defaults.inputStatusStyle),
     appNameSize: choice(
       LEGACY_NAME_SIZES[String(data.appNameSize)] ?? data.appNameSize,
       ["100", "115", "130", "145", "165", "200"] as const,

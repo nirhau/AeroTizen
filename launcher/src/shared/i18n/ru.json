@@ -436,5 +436,9 @@
   "home.unpinInput": "Открепить",
   "home.renameInput": "Переименовать",
   "home.inputPinned": "{{input}} останется виден, даже когда отключённые входы скрыты",
-  "home.inputUnpinned": "{{input}} больше не закреплён"
+  "home.inputUnpinned": "{{input}} больше не закреплён",
+  "inputs.statusStyle": "Состояние подключения",
+  "inputs.statusStyleText": "Текст",
+  "inputs.statusStyleLights": "Индикаторы",
+  "inputs.statusStyleNone": "Нет"
 }

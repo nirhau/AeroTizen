@@ -1,6 +1,7 @@
 import type { InputOption } from "../../../contracts/launcher";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { LayoutDrawing } from "../../components/AppearancePreviews/LayoutDrawing";
+import { StatusDrawing } from "../../components/AppearancePreviews/StatusDrawing";
 import { PreviewChoice } from "../../components/PreviewChoice/PreviewChoice";
 import { SettingsField } from "../../components/SettingsField/SettingsField";
 import { SettingsSection } from "../../components/SettingsSection/SettingsSection";
@@ -23,6 +24,10 @@ export const InputSettings = ({ settings, actions, inputs }: Props) => {
     labelKey,
     drawing: <LayoutDrawing layout="standard" arrangement={settings.homeAppLayout} inputs={value} />,
   });
+  const status = (
+    value: "text" | "lights" | "none",
+    labelKey: "inputs.statusStyleText" | "inputs.statusStyleLights" | "inputs.statusStyleNone",
+  ) => ({ value, labelKey, drawing: <StatusDrawing style={value} /> });
   return (
     <>
       <SettingsField title={t("inputs.placement")} topAligned>
@@ -32,6 +37,19 @@ export const InputSettings = ({ settings, actions, inputs }: Props) => {
           value={settings.inputsPlacement}
           options={[placement("dock", "inputs.placementDock"), placement("apps", "inputs.placementApps")]}
           onSelect={actions.setInputsPlacement}
+        />
+      </SettingsField>
+      <SettingsField title={t("inputs.statusStyle")} topAligned>
+        <PreviewChoice
+          id="inputs-status-style"
+          label={t("inputs.statusStyle")}
+          value={settings.inputStatusStyle}
+          options={[
+            status("text", "inputs.statusStyleText"),
+            status("lights", "inputs.statusStyleLights"),
+            status("none", "inputs.statusStyleNone"),
+          ]}
+          onSelect={actions.setInputStatusStyle}
         />
       </SettingsField>
       <SettingsField title={t("inputs.liveTv")} description={t("inputs.liveTvHint")}>

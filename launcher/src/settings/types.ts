@@ -95,6 +95,7 @@ export interface SettingsActions {
   setHomeLayout(layout: SettingsValues["homeLayout"]): void;
   setInputsHeadingVisible(visible: boolean): void;
   setInputsPlacement(placement: SettingsSnapshot["inputsPlacement"]): void;
+  setInputStatusStyle(style: SettingsSnapshot["inputStatusStyle"]): void;
   setLiveTvVisible(visible: boolean): void;
   setLocation(location: WeatherLocation | null): void;
   setLocationVisible(visible: boolean): void;

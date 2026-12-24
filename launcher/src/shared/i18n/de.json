@@ -436,5 +436,9 @@
   "home.unpinInput": "Lösen",
   "home.renameInput": "Umbenennen",
   "home.inputPinned": "{{input}} bleibt sichtbar, auch wenn getrennte Eingänge ausgeblendet sind",
-  "home.inputUnpinned": "{{input}} ist nicht mehr angeheftet"
+  "home.inputUnpinned": "{{input}} ist nicht mehr angeheftet",
+  "inputs.statusStyle": "Verbindungsstatus",
+  "inputs.statusStyleText": "Text",
+  "inputs.statusStyleLights": "Lämpchen",
+  "inputs.statusStyleNone": "Keine"
 }

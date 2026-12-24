@@ -48,6 +48,7 @@ export interface SettingsValues {
   inputSlots: Record<string, number>;
   // Inputs sit in their own row, or as tiles after the Home apps.
   inputsPlacement: "dock" | "apps";
+  inputStatusStyle: "text" | "lights" | "none";
   language: string;
   numerals: "latn" | "arab";
   performanceMode: boolean;

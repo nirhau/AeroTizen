@@ -436,5 +436,9 @@
   "home.unpinInput": "Rimuovi fissaggio",
   "home.renameInput": "Rinomina",
   "home.inputPinned": "{{input}} resta visibile anche con gli ingressi scollegati nascosti",
-  "home.inputUnpinned": "{{input}} non è più fissato"
+  "home.inputUnpinned": "{{input}} non è più fissato",
+  "inputs.statusStyle": "Stato del collegamento",
+  "inputs.statusStyleText": "Testo",
+  "inputs.statusStyleLights": "Spie",
+  "inputs.statusStyleNone": "Nessuno"
 }

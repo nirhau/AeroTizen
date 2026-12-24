@@ -22,6 +22,8 @@ interface Props {
   fillIcons?: boolean;
   namePosition?: "inside" | "below";
   nameSize?: "100" | "115" | "130" | "145" | "165" | "200";
+  // Draws the tile's content in place of artwork, for tiles that are not apps.
+  picture?: VNode;
   presentation?: AppPresentation;
   renderControl(props: ControlProps): VNode;
   selected?: boolean;
@@ -48,6 +50,7 @@ export const AppCard = ({
   namePosition = "inside",
   nameSize = "100",
   showName,
+  picture,
   presentation,
   renderControl,
   selected,
@@ -60,7 +63,8 @@ export const AppCard = ({
   const namesBelow = namePosition === "below" && (compactIcons || !!showName);
   const content = (
     <>
-      {presentation ? (
+      {picture}
+      {!picture && presentation ? (
         <AppArtworkContent
           presentation={presentation}
           artwork={artwork}
@@ -71,7 +75,7 @@ export const AppCard = ({
           nameBelow={namesBelow}
         />
       ) : null}
-      {namesBelow && presentation && artwork.loaded ? (
+      {namesBelow && presentation && (picture || artwork.loaded) ? (
         <div class={styles.below} data-app-name>
           {presentation.title}
         </div>
@@ -81,7 +85,7 @@ export const AppCard = ({
     </>
   );
   return renderControl({
-    artworkLoaded: artwork.loaded,
+    artworkLoaded: Boolean(picture) || artwork.loaded,
     className:
       styles.card +
       " " +

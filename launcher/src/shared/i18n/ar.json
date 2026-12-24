@@ -436,5 +436,9 @@
   "home.unpinInput": "إلغاء التثبيت",
   "home.renameInput": "إعادة تسمية",
   "home.inputPinned": "سيبقى {{input}} ظاهرًا حتى عند إخفاء المداخل غير المتصلة",
-  "home.inputUnpinned": "لم يعد {{input}} مثبتًا"
+  "home.inputUnpinned": "لم يعد {{input}} مثبتًا",
+  "inputs.statusStyle": "حالة الاتصال",
+  "inputs.statusStyleText": "نص",
+  "inputs.statusStyleLights": "أضواء",
+  "inputs.statusStyleNone": "بدون"
 }

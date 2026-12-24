@@ -436,5 +436,9 @@
   "home.unpinInput": "ביטול נעיצה",
   "home.renameInput": "שינוי שם",
   "home.inputPinned": "{{input}} יוצג גם כשמסתירים מקורות מנותקים",
-  "home.inputUnpinned": "{{input}} כבר לא נעוץ"
+  "home.inputUnpinned": "{{input}} כבר לא נעוץ",
+  "inputs.statusStyle": "חיווי חיבור",
+  "inputs.statusStyleText": "טקסט",
+  "inputs.statusStyleLights": "נוריות",
+  "inputs.statusStyleNone": "ללא"
 }

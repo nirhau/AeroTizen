@@ -146,6 +146,7 @@
   text-align: center;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--control-text);
-  text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+  /* Under the tile the name sits on the wallpaper, so it takes the headings' colour, not the tile's. */
+  color: var(--home-section-heading-text, #fff);
+  text-shadow: var(--home-section-heading-shadow, 0 1px 3px rgb(0 0 0 / 60%));
 }

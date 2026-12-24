@@ -1,21 +1,15 @@
-import type { LucideIcon } from "lucide-preact";
-import { Gamepad2, HdmiPort, Monitor, Pin, RectangleEllipsis, Tv } from "lucide-preact";
-
 import type { InputSource } from "../../../contracts/launcher";
+import { useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import text from "../../../shared/styles/text.module.css";
-import type { InputKind } from "../../presentation/inputs";
+import { INPUT_ICONS } from "../../presentation/inputIcons";
 import { getInputPresentation } from "../../presentation/inputs";
 import type { HomeEnvironment } from "../../types";
 import { HomeControl } from "../HomeControl/HomeControl";
+import { InputStatus } from "../InputStatus/InputStatus";
 
 import styles from "./InputCard.module.css";
-
-const INPUT_ICONS = { tv: Tv, game: Gamepad2, pc: Monitor, box: RectangleEllipsis, hdmi: HdmiPort } satisfies Record<
-  InputKind,
-  LucideIcon
->;
 
 export const InputCard = ({
   env,
@@ -27,12 +21,14 @@ export const InputCard = ({
   compact: boolean;
 }) => {
   const { t } = useTranslation();
+  const statusStyle = useStoreSelector(env.settings, (state) => state.inputStatusStyle);
   const port = env.runtime.inputs.portName(source);
   const label = env.runtime.inputs.label(source, source.type === "TV" ? t("inputs.liveTv") : undefined);
-  const { kind, status, statusLabel, disconnected, pinned } = getInputPresentation(source, label, {
+  const presentation = getInputPresentation(source, label, {
     recognized: Boolean(env.runtime.inputs.hasRecognizedDevice?.(source)),
     pinned: Boolean(env.runtime.inputs.alwaysVisible?.(source)),
   });
+  const { kind, status, disconnected } = presentation;
   return (
     <HomeControl
       env={env}
@@ -49,14 +45,7 @@ export const InputCard = ({
       <span class={styles.icon} data-input-part="icon">
         <Icon icon={INPUT_ICONS[kind]} />
       </span>
-      <span class={styles.status} data-input-part="status">
-        {t(statusLabel)}
-        {pinned ? (
-          <span class={styles.pin} data-pinned>
-            <Icon icon={Pin} />
-          </span>
-        ) : null}
-      </span>
+      <InputStatus class={styles.status} style={statusStyle} presentation={presentation} />
       <div class={styles.label + " " + text.truncate} data-input-part="label">
         {label}
         {label !== port && source.type !== "TV" ? (

@@ -42,6 +42,11 @@ test("input artwork recognizes device names and preserves the priority of overla
     { label: "Game console PC", kind: "game" },
     { label: "PC cable box", kind: "pc" },
     { label: "HDMI 1", kind: "hdmi" },
+    { label: "אקסבוקס בסלון", kind: "game" },
+    { label: "נינטנדו סוויץ' 2", kind: "game" },
+    { label: "המחשב של הילדים", kind: "pc" },
+    { label: "ממיר כבלים", kind: "box" },
+    { label: "מקרן", kind: "hdmi" },
   ];
   for (const { label, kind } of cases) {
     assert.equal(input({ type: "HDMI" }, label).kind, kind, label);

@@ -1,9 +1,16 @@
 import type { InputSource } from "../../contracts/launcher";
 
+// Names are matched in English and Hebrew. Hebrew words are kept long enough not to hit inside others.
 const DEVICE_RULES = [
-  { kind: "game", pattern: /xbox|playstation|ps\d|switch|nintendo|game|console/i },
-  { kind: "pc", pattern: /pc|computer|mac|laptop/i },
-  { kind: "box", pattern: /cable|box|roku|fire|apple|shield|chromecast|blu|dvd|satellite/i },
+  {
+    kind: "game",
+    pattern: /xbox|playstation|ps\d|switch|nintendo|game|console|אקסבוקס|פלייסטיישן|נינטנדו|סו?ויץ|קונסול/i,
+  },
+  { kind: "pc", pattern: /pc|computer|mac|laptop|מחשב|לפטופ|מקבוק/i },
+  {
+    kind: "box",
+    pattern: /cable|box|roku|fire|apple|shield|chromecast|blu|dvd|satellite|ממיר|כבלים|לוו?יין|סטרימר|אפל|בלו.?ריי/i,
+  },
 ] as const;
 
 const STATUS_LABELS = {

@@ -436,5 +436,9 @@
   "home.unpinInput": "Unpin",
   "home.renameInput": "Rename",
   "home.inputPinned": "{{input}} stays even when disconnected inputs are hidden",
-  "home.inputUnpinned": "{{input}} is no longer pinned"
+  "home.inputUnpinned": "{{input}} is no longer pinned",
+  "inputs.statusStyle": "Connection status",
+  "inputs.statusStyleText": "Text",
+  "inputs.statusStyleLights": "Lights",
+  "inputs.statusStyleNone": "None"
 }

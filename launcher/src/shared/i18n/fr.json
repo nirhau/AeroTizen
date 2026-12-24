@@ -436,5 +436,9 @@
   "home.unpinInput": "Désépingler",
   "home.renameInput": "Renommer",
   "home.inputPinned": "{{input}} reste visible même quand les entrées déconnectées sont masquées",
-  "home.inputUnpinned": "{{input}} n’est plus épinglé"
+  "home.inputUnpinned": "{{input}} n’est plus épinglé",
+  "inputs.statusStyle": "État de connexion",
+  "inputs.statusStyleText": "Texte",
+  "inputs.statusStyleLights": "Voyants",
+  "inputs.statusStyleNone": "Aucun"
 }

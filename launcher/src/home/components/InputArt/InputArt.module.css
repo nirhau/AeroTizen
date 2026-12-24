@@ -1,0 +1,64 @@
+.art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: inherit;
+  color: var(--control-text);
+
+  /* The makers' colours, for the consoles that have one. */
+  &[data-family] {
+    color: #fff;
+  }
+
+  &[data-family="xbox"] {
+    background: #107c10;
+  }
+
+  &[data-family="playstation"] {
+    background: #0057b8;
+  }
+
+  &[data-family="nintendo"] {
+    background: #a4262c;
+  }
+}
+
+.art > .icon {
+  width: calc(var(--app-card-size) * 0.5);
+  height: calc(var(--app-card-size) * 0.5);
+}
+
+.art.compact > .icon {
+  width: calc(var(--app-card-size) * 0.36);
+  height: calc(var(--app-card-size) * 0.36);
+}
+
+.name {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  padding: 0 6% 5%;
+  overflow: hidden;
+  font-size: calc(var(--app-card-size) * 0.08 * var(--app-name-scale, 1));
+  font-weight: var(--app-label-weight, 500);
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: var(--app-label-shadow);
+}
+
+/* A small icon's name follows it, as on app tiles. */
+.compact > .name {
+  position: static;
+  width: 100%;
+  margin-top: calc(var(--app-card-size) * 0.05);
+  padding-bottom: 0;
+}

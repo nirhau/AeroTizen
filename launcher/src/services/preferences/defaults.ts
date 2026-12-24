@@ -40,6 +40,7 @@ export const DEFAULT_SETTINGS: SettingsDefaults = {
   appIconStyle: "fill",
   appNamePosition: "inside",
   inputsPlacement: "dock",
+  inputStatusStyle: "text",
   appNameSize: "100",
   showAppNames: false,
   hideDisconnectedHdmi: false,
