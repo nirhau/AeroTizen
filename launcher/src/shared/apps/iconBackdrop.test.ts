@@ -22,7 +22,9 @@ const inCircle = (x: number, y: number, r: number) => Math.hypot(x - N / 2 + 0.5
 
 test("an opaque wide picture continues the colour along each edge", () => {
   const box = { x: 0, y: 16, width: N, height: 32 };
-  const data = draw((x, y) => (y >= 16 && y < 48 ? [Math.round((x / N) * 255), 80, 255 - Math.round((x / N) * 255), 255] : undefined));
+  const data = draw((x, y) =>
+    y >= 16 && y < 48 ? [Math.round((x / N) * 255), 80, 255 - Math.round((x / N) * 255), 255] : undefined,
+  );
   const result = analyseIconPixels(data, N, box, 2);
   expect(result?.kind).toBe("edges");
   if (result?.kind === "edges") {
@@ -68,7 +70,14 @@ test("a dark glyph on a transparent background gets a light tile, a light one a 
 });
 
 test("a fully transparent icon needs no backdrop", () => {
-  expect(analyseIconPixels(draw(() => undefined), N, full, 1)).toBeNull();
+  expect(
+    analyseIconPixels(
+      draw(() => undefined),
+      N,
+      full,
+      1,
+    ),
+  ).toBeNull();
 });
 
 test("backdrop styles are valid CSS gradients and report the tone of the tile", () => {
@@ -85,7 +94,9 @@ test("backdrop styles are valid CSS gradients and report the tone of the tile", 
     innerFirst: [10, 10, 10],
     innerSecond: [10, 10, 10],
   });
-  expect(edges.background).toContain("linear-gradient(to right,rgb(10,20,30),rgb(20,30,40),rgb(30,40,50)) top / 100% 50% no-repeat");
+  expect(edges.background).toContain(
+    "linear-gradient(to right,rgb(10,20,30),rgb(20,30,40),rgb(30,40,50)) top / 100% 50% no-repeat",
+  );
   expect(edges.tone).toBe("dark");
   expect(iconBackdropStyle({ kind: "light" }).tone).toBe("light");
   expect(iconBackdropStyle({ kind: "flat", colour: [250, 240, 60] }).tone).toBe("light");

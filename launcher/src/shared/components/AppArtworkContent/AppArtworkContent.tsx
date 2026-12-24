@@ -79,7 +79,14 @@ export const AppArtworkContent = ({
   }
   return (
     <div
-      class={styles.content + " " + styles[variant] + (compact ? " " + styles.compact : "") + (compact && nameBelow ? " " + styles.alone : "") + (fitted ? " " + styles.fit : "")}
+      class={
+        styles.content +
+        " " +
+        styles[variant] +
+        (compact ? " " + styles.compact : "") +
+        (compact && nameBelow ? " " + styles.alone : "") +
+        (fitted ? " " + styles.fit : "")
+      }
       data-app-artwork-kind={kind}
       data-app-tone={backdrop ? backdrop.tone : undefined}
       style={fitted ? style : undefined}

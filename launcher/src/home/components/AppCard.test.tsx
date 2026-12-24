@@ -93,7 +93,11 @@ test.each([
   [1080, 400],
   [400, 1080],
 ])("%i × %i package icons in compact mode keep the app name beneath them without requiring focus", (width, height) => {
-  const env = createCardEnvironment("", { artwork: [...sources, app.icon], appIcon: app.icon }, { appIconStyle: "compact" });
+  const env = createCardEnvironment(
+    "",
+    { artwork: [...sources, app.icon], appIcon: app.icon },
+    { appIconStyle: "compact" },
+  );
   render(<AppCard env={env} app={app} active />);
   const card = screen.getByRole("button", { name: app.name });
   fireEvent.error(artwork(card)!);

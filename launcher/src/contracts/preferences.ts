@@ -22,10 +22,10 @@ export interface WeatherLocation {
 }
 export interface SettingsValues {
   aeroClockStyle: "vertical" | "horizontal" | "minimal" | "bold";
-  automaticReturn: boolean;
   appIconStyle: "fill" | "compact";
   appNamePosition: "inside" | "below";
   appNameSize: "100" | "115" | "130" | "145" | "165" | "200";
+  automaticReturn: boolean;
   background: string;
   // Names shown in aerotizen for paired Bluetooth devices, keyed by MAC address.
   bluetoothNames: Record<string, string>;

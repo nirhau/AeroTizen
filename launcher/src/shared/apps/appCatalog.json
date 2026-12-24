@@ -10,10 +10,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "5",
-          "my5"
-        ]
+        "artworkNames": ["5", "my5"]
       }
     },
     {
@@ -88,9 +85,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "bbc iplayer"
-        ]
+        "artworkNames": ["bbc iplayer"]
       }
     },
     {
@@ -103,9 +98,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "bbc sounds"
-        ]
+        "artworkNames": ["bbc sounds"]
       }
     },
     {
@@ -139,10 +132,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "channel 4",
-          "all 4"
-        ]
+        "artworkNames": ["channel 4", "all 4"]
       }
     },
     {
@@ -186,9 +176,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "disney+"
-        ]
+        "artworkNames": ["disney+"]
       }
     },
     {
@@ -242,10 +230,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "itvx",
-          "itv hub"
-        ]
+        "artworkNames": ["itvx", "itv hub"]
       }
     },
     {
@@ -258,9 +243,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "jellyfin"
-        ]
+        "artworkNames": ["jellyfin"]
       }
     },
     {
@@ -368,10 +351,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "prime video",
-          "amazon prime video"
-        ]
+        "artworkNames": ["prime video", "amazon prime video"]
       }
     },
     {
@@ -404,9 +384,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "samsung tv plus"
-        ]
+        "artworkNames": ["samsung tv plus"]
       }
     },
     {
@@ -440,9 +418,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "spotify"
-        ]
+        "artworkNames": ["spotify"]
       }
     },
     {
@@ -455,9 +431,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "stremio"
-        ]
+        "artworkNames": ["stremio"]
       }
     },
     {
@@ -540,10 +514,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "u",
-          "uktv play"
-        ]
+        "artworkNames": ["u", "uktv play"]
       }
     },
     {
@@ -607,9 +578,7 @@
         }
       ],
       "legacy": {
-        "artworkNames": [
-          "youtube"
-        ]
+        "artworkNames": ["youtube"]
       }
     }
   ]

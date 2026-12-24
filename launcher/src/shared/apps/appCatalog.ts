@@ -24,8 +24,8 @@ type ArtworkIdentity = Pick<InstalledApp, "id"> & Partial<Pick<InstalledApp, "na
 export interface AppCatalog {
   readonly apps: readonly AppCatalogEntry[];
   artworkStoreId(app: ArtworkIdentity): string | null;
-  isSideloaded(id: string): boolean;
   continueFeedFile(id: string): string | null;
+  isSideloaded(id: string): boolean;
   preloadedStoreId(id: string): string | null;
   storeId(id: string): string | null;
   storeIdByName(name: string): string | null;

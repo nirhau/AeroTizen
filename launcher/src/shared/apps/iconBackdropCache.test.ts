@@ -36,7 +36,11 @@ test("an icon that needs no backdrop is remembered as such", () => {
 
 test("unreadable or malformed storage is ignored", () => {
   expect(createIconBackdropCache(memoryStorage("not json")).get("/a.png", 1, 1)).toBeUndefined();
-  expect(createIconBackdropCache(memoryStorage('{"/a.png":{"width":1,"height":1,"backdrop":{"kind":"flat","colour":"red"}}}')).get("/a.png", 1, 1)).toBeUndefined();
+  expect(
+    createIconBackdropCache(
+      memoryStorage('{"/a.png":{"width":1,"height":1,"backdrop":{"kind":"flat","colour":"red"}}}'),
+    ).get("/a.png", 1, 1),
+  ).toBeUndefined();
   expect(createIconBackdropCache(null).get("/a.png", 1, 1)).toBeUndefined();
 });
 

@@ -77,7 +77,12 @@ const span = (from: number, to: number, count: number) =>
   Array.from({ length: count }, (_, i) => Math.round(from + ((to - from) * i) / (count - 1)));
 
 // `data` is RGBA of an n x n canvas in which the icon was drawn inside `box`. `aspect` is the icon's width / height.
-export const analyseIconPixels = (data: ArrayLike<number>, n: number, box: Box, aspect: number): IconBackdrop | null => {
+export const analyseIconPixels = (
+  data: ArrayLike<number>,
+  n: number,
+  box: Box,
+  aspect: number,
+): IconBackdrop | null => {
   const alpha = (x: number, y: number) => data[(y * n + x) * 4 + 3] / 255;
   const colour = (x: number, y: number): Rgb => {
     const i = (y * n + x) * 4;
@@ -112,7 +117,9 @@ export const analyseIconPixels = (data: ArrayLike<number>, n: number, box: Box, 
     if (side === "bottom") {
       return xs.map((x): [number, number] => [x, bottom - dy]);
     }
-    return side === "left" ? ys.map((y): [number, number] => [left + dx, y]) : ys.map((y): [number, number] => [right - dx, y]);
+    return side === "left"
+      ? ys.map((y): [number, number] => [left + dx, y])
+      : ys.map((y): [number, number] => [right - dx, y]);
   };
   const stops = (side: "top" | "bottom" | "left" | "right"): (Rgb | null)[] => {
     const points = line(side);
