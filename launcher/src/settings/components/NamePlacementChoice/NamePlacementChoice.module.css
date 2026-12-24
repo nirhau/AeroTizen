@@ -1,0 +1,85 @@
+.previews [data-settings-choice="true"] {
+  height: auto;
+  padding: 14px 8px 10px;
+
+  > span {
+    display: block;
+  }
+}
+
+.sample,
+.tile,
+.outside,
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sample {
+  flex-direction: column;
+}
+
+.tile {
+  position: relative;
+  flex-direction: column;
+  width: 120px;
+  height: 120px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #5b4bdb, #1fb6c9);
+}
+
+/* A generic icon: a ring around a play triangle. */
+.logo {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  box-sizing: border-box;
+  border: 7px solid #fff;
+  border-radius: 50%;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-left: 16px solid #fff;
+  }
+}
+
+.compact {
+  background: #2b2f3a;
+
+  > .logo {
+    zoom: 0.75;
+  }
+}
+
+.over {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 16px 4px 4px;
+  color: #fff;
+  background: linear-gradient(to top, rgb(0 0 0 / 65%), rgb(0 0 0 / 0%));
+  line-height: 1.15;
+}
+
+.under {
+  margin-top: 8px;
+  color: #fff;
+  line-height: 1.15;
+}
+
+/* Every sample keeps the same height, with or without a name under it. */
+.outside {
+  height: 34px;
+}
+
+.below {
+  line-height: 1.15;
+}

@@ -21,6 +21,8 @@ export const AppArtworkContent = ({
   variant = "home",
   fillIcons = false,
   showName = false,
+  compactIcons = false,
+  nameBelow = false,
 }: {
   presentation: AppPresentation;
   artwork: ReturnType<typeof useImageSequence>;
@@ -28,6 +30,9 @@ export const AppArtworkContent = ({
   // Only Home tiles opt in. Pickers keep compact icons so their names stay visible.
   fillIcons?: boolean;
   showName?: boolean;
+  // Draws whatever artwork loaded as a small icon, not only package icons.
+  compactIcons?: boolean;
+  nameBelow?: boolean;
 }) => {
   const { size } = artwork;
   const packageIcon = artwork.loaded && !!presentation.appIcon && artwork.src === presentation.appIcon;
@@ -44,7 +49,7 @@ export const AppArtworkContent = ({
   // A package icon is shown whole at its sharpest size, on a tile that continues its colours.
   const fitted = fillIcons && !banner && packageIcon && width > 0 && height > 0;
   const useSquare = variant !== "home" && !fillIcons && large && size.widthPx === size.heightPx;
-  const compact = packageIcon && !banner && !fitted && !useSquare;
+  const compact = compactIcons ? artwork.loaded : packageIcon && !banner && !fitted && !useSquare;
   const overlayName = showName && artwork.loaded && !compact;
   const backdrop = useMemo(() => {
     if (!fitted || !image || !artwork.src) {
@@ -74,7 +79,7 @@ export const AppArtworkContent = ({
   }
   return (
     <div
-      class={styles.content + " " + styles[variant] + (compact ? " " + styles.compact : "") + (fitted ? " " + styles.fit : "")}
+      class={styles.content + " " + styles[variant] + (compact ? " " + styles.compact : "") + (compact && nameBelow ? " " + styles.alone : "") + (fitted ? " " + styles.fit : "")}
       data-app-artwork-kind={kind}
       data-app-tone={backdrop ? backdrop.tone : undefined}
       style={fitted ? style : undefined}
@@ -108,7 +113,12 @@ export const AppArtworkContent = ({
           {presentation.title}
         </div>
       ) : null}
-      <AppFallback title={presentation.title} hidden={artwork.loaded && !compact} variant={variant} compact={compact} />
+      <AppFallback
+        title={presentation.title}
+        hidden={artwork.loaded && (!compact || nameBelow)}
+        variant={variant}
+        compact={compact}
+      />
     </div>
   );
 };

@@ -259,3 +259,18 @@ test("defers inactive artwork and keeps an unknown app's label if its own icon f
   expect(screen.getByText(app.name)).toBeDefined();
   expect(vi.getTimerCount()).toBe(0);
 });
+
+test("small icons show the app's own icon instead of catalogue artwork, with the name placed as chosen", () => {
+  const env = createCardEnvironment(
+    "",
+    { appIcon: app.icon, artwork: [...sources, app.icon] },
+    { appIconStyle: "compact", appNamePosition: "below", appNameSize: "130" },
+  );
+  render(<AppCard env={env} app={app} active />);
+  const card = screen.getByRole("button", { name: app.name });
+  expect(artwork(card)?.getAttribute("src")).toBe(app.icon);
+  fireEvent.load(artwork(card)!);
+  expect(card.querySelector("[data-app-artwork-kind]")?.getAttribute("data-app-artwork-kind")).toBe("icon");
+  expect(card.querySelector("[data-app-name]")?.textContent).toBe(app.name);
+  expect(fallback(card)?.hasAttribute("hidden")).toBe(true);
+});

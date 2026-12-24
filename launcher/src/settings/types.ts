@@ -74,6 +74,8 @@ export interface SettingsActions {
   saveInputName(port: string, value: string): void;
   setAutomaticReturn(enabled: boolean): void;
   setAppIconStyle(style: "fill" | "compact"): void;
+  setAppNamePosition(position: SettingsSnapshot["appNamePosition"]): void;
+  setAppNameSize(size: SettingsSnapshot["appNameSize"]): void;
   setAppNamesVisible(visible: boolean): void;
   setBackground(background: string): void;
   // An empty name removes the device's local name.

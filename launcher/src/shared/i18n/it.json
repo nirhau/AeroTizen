@@ -422,6 +422,11 @@
   "appearance.appIconsHint": "Le icone grandi riempiono il riquadro. Le icone piccole mostrano un'icona compatta con il nome.",
   "appearance.iconsLarge": "Grandi",
   "appearance.iconsSmall": "Piccole",
-  "appearance.appNames": "Mostra i nomi delle app",
-  "appearance.appNamesHint": "Aggiunge il nome dell'app in basso su ogni riquadro, per un aspetto uniforme."
+  "appearance.appNames": "Nomi delle app",
+  "appearance.appNamesHint": "Aggiunge il nome dell'app in basso su ogni riquadro, per un aspetto uniforme.",
+  "appearance.nameInside": "Sul riquadro",
+  "appearance.nameBelow": "Sotto il riquadro",
+  "appearance.nameSize": "Dimensione del nome",
+  "appearance.nameNone": "Nessuno",
+  "appearance.nameSample": "App"
 }

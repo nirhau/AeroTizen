@@ -422,6 +422,11 @@
   "appearance.appIconsHint": "Große Symbole füllen die Kachel. Kleine Symbole zeigen ein kompaktes Symbol samt Namen.",
   "appearance.iconsLarge": "Groß",
   "appearance.iconsSmall": "Klein",
-  "appearance.appNames": "App-Namen anzeigen",
-  "appearance.appNamesHint": "Zeigt den App-Namen unten auf jeder Kachel, damit alle einheitlich aussehen."
+  "appearance.appNames": "App-Namen",
+  "appearance.appNamesHint": "Zeigt den App-Namen unten auf jeder Kachel, damit alle einheitlich aussehen.",
+  "appearance.nameInside": "Auf der Kachel",
+  "appearance.nameBelow": "Unter der Kachel",
+  "appearance.nameSize": "Größe des Namens",
+  "appearance.nameNone": "Ohne",
+  "appearance.nameSample": "App"
 }

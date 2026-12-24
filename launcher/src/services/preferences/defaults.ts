@@ -38,6 +38,8 @@ export const DEFAULT_SETTINGS: SettingsDefaults = {
   showInputsHeading: true,
   showLiveTv: true,
   appIconStyle: "fill",
+  appNamePosition: "inside",
+  appNameSize: "100",
   showAppNames: false,
   hideDisconnectedHdmi: false,
   hdmiKeepVisible: {},

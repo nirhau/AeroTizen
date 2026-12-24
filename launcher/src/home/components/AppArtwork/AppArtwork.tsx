@@ -13,5 +13,13 @@ export const AppArtwork = ({
   variant?: AppFallbackVariant;
 }) => {
   const artwork = useImageSequence(presentation.artwork, active);
-  return <AppArtworkContent presentation={presentation} artwork={artwork} variant={variant} />;
+  // A source badge is too small for a name, so its icon fills it.
+  return (
+    <AppArtworkContent
+      presentation={presentation}
+      artwork={artwork}
+      variant={variant}
+      fillIcons={variant === "badge"}
+    />
+  );
 };

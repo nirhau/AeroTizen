@@ -10,7 +10,7 @@
 }
 
 .home {
-  --fallback-label-size: calc(var(--app-card-size) * 0.102);
+  --fallback-label-size: calc(var(--app-card-size) * 0.102 * var(--app-name-scale, 1));
   --fallback-label-weight: var(--app-label-weight, 500);
 
   padding: calc(var(--app-card-size) * 0.072);
@@ -41,6 +41,11 @@
   min-height: 0;
   height: auto;
   padding: 0;
+}
+
+/* A small icon's name matches the size of names drawn on or under large icons. */
+.home.compact {
+  --fallback-label-size: calc(var(--app-card-size) * 0.08 * var(--app-name-scale, 1));
 }
 
 .label {

@@ -2,6 +2,7 @@ import { APP_CARD_SIZE_OPTIONS } from "../../shared/apps/appCardSizes";
 import { getHomeLayout, HOME_LAYOUT_OPTIONS } from "../../shared/homeLayout";
 import { useTranslation } from "../../shared/i18n/useTranslation";
 import { ChoiceGroup } from "../components/ChoiceGroup";
+import { type NamePlacement, NamePlacementChoice } from "../components/NamePlacementChoice/NamePlacementChoice";
 import { SettingsField } from "../components/SettingsField/SettingsField";
 import { SettingsToggle } from "../components/SettingsToggle/SettingsToggle";
 import type { SettingsSectionProps } from "../types";
@@ -28,9 +29,30 @@ const APP_ICON_STYLE_OPTIONS = [
   { value: "compact", labelKey: "appearance.iconsSmall" },
 ] as const;
 
+const APP_NAME_SIZE_OPTIONS = [
+  { value: "100", labelKey: "appearance.tiny" },
+  { value: "115", labelKey: "appearance.verySmall" },
+  { value: "130", labelKey: "appearance.small" },
+  { value: "145", labelKey: "appearance.medium" },
+  { value: "165", labelKey: "appearance.large" },
+  { value: "200", labelKey: "appearance.veryLarge" },
+] as const;
+
 export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) => {
   const { t } = useTranslation();
   const appArrangement = getHomeLayout(settings.homeLayout).appArrangement;
+  const compact = settings.appIconStyle === "compact";
+  // Small icons always carry a name; large ones only when names are switched on.
+  const namesVisible = compact || settings.showAppNames;
+  const selectNamePlacement = (placement: NamePlacement) => {
+    // With small icons the switch is left alone, so large icons keep their own choice.
+    if (!compact) {
+      actions.setAppNamesVisible(placement !== "none");
+    }
+    if (placement !== "none") {
+      actions.setAppNamePosition(placement);
+    }
+  };
   return (
     <>
       <SettingsField title={t("appearance.launcherLayout")}>
@@ -78,12 +100,21 @@ export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) 
           onSelect={actions.setAppIconStyle}
         />
       </SettingsField>
-      <SettingsField title={t("appearance.appNames")} description={t("appearance.appNamesHint")}>
-        <SettingsToggle
-          focusKey="app-names"
-          label={t("appearance.appNames")}
-          checked={settings.showAppNames}
-          onChange={actions.setAppNamesVisible}
+      <SettingsField title={t("appearance.appNames")} topAligned>
+        <NamePlacementChoice
+          value={namesVisible ? settings.appNamePosition : "none"}
+          compact={compact}
+          size={settings.appNameSize}
+          onSelect={selectNamePlacement}
+        />
+      </SettingsField>
+      <SettingsField title={t("appearance.nameSize")} hidden={!namesVisible}>
+        <ChoiceGroup
+          id="app-name-size"
+          label={t("appearance.nameSize")}
+          value={settings.appNameSize}
+          options={APP_NAME_SIZE_OPTIONS}
+          onSelect={actions.setAppNameSize}
         />
       </SettingsField>
       <SettingsField title={t("appearance.performanceMode")} description={t("appearance.performanceHint")}>

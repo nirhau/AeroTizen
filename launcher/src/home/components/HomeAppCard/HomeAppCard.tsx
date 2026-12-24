@@ -32,6 +32,9 @@ export const HomeAppCard = ({
   const { t } = useTranslation();
   const isMoving = useStoreSelector(env.state, (state) => state.moving === id);
   const fillIcons = useStoreSelector(env.settings, (state) => state.appIconStyle === "fill");
+  const compactIcons = useStoreSelector(env.settings, (state) => state.appIconStyle === "compact");
+  const namePosition = useStoreSelector(env.settings, (state) => state.appNamePosition);
+  const nameSize = useStoreSelector(env.settings, (state) => state.appNameSize);
   const showName = useStoreSelector(env.settings, (state) => state.showAppNames);
   const descriptionId = selected ? HOME_MEMBERSHIP_DESCRIPTION_ID_PREFIX + id : undefined;
   return (
@@ -42,6 +45,9 @@ export const HomeAppCard = ({
       selected={selected}
       fillIcons={fillIcons}
       showName={showName}
+      compactIcons={compactIcons}
+      namePosition={namePosition}
+      nameSize={nameSize}
       renderControl={({ className: cardClassName, children: content }) => (
         <HomeControl
           env={env}

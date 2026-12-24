@@ -44,7 +44,13 @@ export const createCardEnvironment = (selected = "", presentation: Partial<AppPr
     "state" | "settings" | "nodes" | "activate" | "select" | "runtime" | "describe" | "inventory"
   > = {
     state,
-    settings: { ...createStore({ appIconStyle: "fill", showAppNames: false, ...settings } as SettingsSnapshot), update: vi.fn() },
+    settings: { ...createStore({
+      appIconStyle: "fill",
+      appNamePosition: "inside",
+      appNameSize: "100",
+      showAppNames: false,
+      ...settings,
+    } as SettingsSnapshot), update: vi.fn() },
     inventory: createStore<Inventory>({ apps: [], inputs: [], items: [], ready: true }),
     nodes: new Map<string, HTMLElement>(),
     activate: vi.fn(),

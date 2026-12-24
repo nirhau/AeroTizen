@@ -422,6 +422,11 @@
   "appearance.appIconsHint": "الأيقونات الكبيرة تملأ البلاطة. الأيقونات الصغيرة تعرض أيقونة مدمجة مع الاسم.",
   "appearance.iconsLarge": "كبيرة",
   "appearance.iconsSmall": "صغيرة",
-  "appearance.appNames": "إظهار أسماء التطبيقات",
-  "appearance.appNamesHint": "يضيف اسم التطبيق أسفل كل بلاطة ليبدو الشكل موحداً."
+  "appearance.appNames": "اسم التطبيق",
+  "appearance.appNamesHint": "يضيف اسم التطبيق أسفل كل بلاطة ليبدو الشكل موحداً.",
+  "appearance.nameInside": "على البلاطة",
+  "appearance.nameBelow": "أسفل البلاطة",
+  "appearance.nameSize": "حجم الاسم",
+  "appearance.nameNone": "بدون",
+  "appearance.nameSample": "تطبيق"
 }

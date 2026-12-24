@@ -422,6 +422,11 @@
   "appearance.appIconsHint": "Large icons fill the tile. Small icons show a compact icon with the name, as before.",
   "appearance.iconsLarge": "Large",
   "appearance.iconsSmall": "Small",
-  "appearance.appNames": "Show app names",
-  "appearance.appNamesHint": "Adds the app name at the bottom of every app tile, so tiles look consistent."
+  "appearance.appNames": "App names",
+  "appearance.appNamesHint": "Adds the app name at the bottom of every app tile, so tiles look consistent.",
+  "appearance.nameInside": "On the tile",
+  "appearance.nameBelow": "Below the tile",
+  "appearance.nameSize": "Name size",
+  "appearance.nameNone": "None",
+  "appearance.nameSample": "App"
 }

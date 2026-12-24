@@ -18,7 +18,10 @@ interface ControlProps {
 interface Props {
   active?: boolean;
   children?: ComponentChildren;
+  compactIcons?: boolean;
   fillIcons?: boolean;
+  namePosition?: "inside" | "below";
+  nameSize?: "100" | "115" | "130" | "145" | "165" | "200";
   presentation?: AppPresentation;
   renderControl(props: ControlProps): VNode;
   selected?: boolean;
@@ -27,19 +30,34 @@ interface Props {
 }
 
 const NO_ARTWORK: readonly string[] = [];
+const NAME_SIZE_CLASSES = {
+  "100": "name100",
+  "115": "name115",
+  "130": "name130",
+  "145": "name145",
+  "165": "name165",
+  "200": "name200",
+} as const;
 
 // Screens supply focus and activation. The card owns its appearance and artwork lifetime.
 export const AppCard = ({
   active = false,
   children,
+  compactIcons = false,
   fillIcons,
+  namePosition = "inside",
+  nameSize = "100",
   showName,
   presentation,
   renderControl,
   selected,
   variant,
 }: Props) => {
-  const artwork = useImageSequence(presentation?.artwork || NO_ARTWORK, active);
+  // Small icons prefer the app's own icon over the catalogue's full-tile artwork.
+  const sources = presentation?.artwork || NO_ARTWORK;
+  const icon = compactIcons ? presentation?.appIcon : undefined;
+  const artwork = useImageSequence(icon ? [icon, ...sources.filter((source) => source !== icon)] : sources, active);
+  const namesBelow = namePosition === "below" && (compactIcons || !!showName);
   const content = (
     <>
       {presentation ? (
@@ -48,8 +66,15 @@ export const AppCard = ({
           artwork={artwork}
           variant={variant}
           fillIcons={fillIcons}
-          showName={showName}
+          showName={showName && !namesBelow}
+          compactIcons={compactIcons}
+          nameBelow={namesBelow}
         />
+      ) : null}
+      {namesBelow && presentation && artwork.loaded ? (
+        <div class={styles.below} data-app-name>
+          {presentation.title}
+        </div>
       ) : null}
       {children}
       {selected ? <SelectionIndicator /> : null}
@@ -57,7 +82,11 @@ export const AppCard = ({
   );
   return renderControl({
     artworkLoaded: artwork.loaded,
-    className: styles.card + " " + (variant === "home" ? styles.home : styles.choice),
+    className:
+      styles.card +
+      " " +
+      (variant === "home" ? styles.home + " " + styles[NAME_SIZE_CLASSES[nameSize]] : styles.choice) +
+      (namesBelow ? " " + styles.named : ""),
     children: variant === "home" ? content : <div class={styles.choiceContent}>{content}</div>,
   });
 };

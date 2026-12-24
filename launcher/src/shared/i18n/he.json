@@ -422,6 +422,11 @@
   "appearance.appIconsHint": "אייקונים גדולים ממלאים את האריח. אייקונים קטנים מציגים אייקון מוקטן עם השם, כמו קודם.",
   "appearance.iconsLarge": "גדולים",
   "appearance.iconsSmall": "קטנים",
-  "appearance.appNames": "הצגת שמות אפליקציות",
-  "appearance.appNamesHint": "מוסיף את שם האפליקציה בתחתית כל אריח, למראה אחיד."
+  "appearance.appNames": "שם האפליקציה",
+  "appearance.appNamesHint": "מוסיף את שם האפליקציה בתחתית כל אריח, למראה אחיד.",
+  "appearance.nameInside": "על האריח",
+  "appearance.nameBelow": "מתחת לאריח",
+  "appearance.nameSize": "גודל השם",
+  "appearance.nameNone": "ללא",
+  "appearance.nameSample": "אפליקציה"
 }

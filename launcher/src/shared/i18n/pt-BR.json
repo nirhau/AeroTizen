@@ -422,6 +422,11 @@
   "appearance.appIconsHint": "Ícones grandes preenchem o bloco. Ícones pequenos mostram um ícone compacto com o nome.",
   "appearance.iconsLarge": "Grandes",
   "appearance.iconsSmall": "Pequenos",
-  "appearance.appNames": "Mostrar nomes dos apps",
-  "appearance.appNamesHint": "Adiciona o nome do app na parte inferior de cada bloco, para um visual uniforme."
+  "appearance.appNames": "Nomes dos apps",
+  "appearance.appNamesHint": "Adiciona o nome do app na parte inferior de cada bloco, para um visual uniforme.",
+  "appearance.nameInside": "No bloco",
+  "appearance.nameBelow": "Abaixo do bloco",
+  "appearance.nameSize": "Tamanho do nome",
+  "appearance.nameNone": "Nenhum",
+  "appearance.nameSample": "App"
 }

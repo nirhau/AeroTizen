@@ -100,3 +100,52 @@
   flex-direction: var(--settings-card-direction, row);
   padding: var(--settings-card-padding, 0px);
 }
+
+.name100 {
+  --app-name-scale: 1;
+}
+
+.name115 {
+  --app-name-scale: 1.15;
+}
+
+.name130 {
+  --app-name-scale: 1.3;
+}
+
+.name145 {
+  --app-name-scale: 1.45;
+}
+
+.name165 {
+  --app-name-scale: 1.65;
+}
+
+.name200 {
+  --app-name-scale: 2;
+}
+
+/* Names under the tile: the card reserves their height so rows and scrollers make room. */
+.named {
+  --app-name-font: calc(var(--app-card-size) * 0.08 * var(--app-name-scale, 1));
+
+  overflow: visible;
+  margin-bottom: calc(var(--app-name-font) * 1.6);
+}
+
+.below {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  padding-top: calc(var(--app-name-font) * 0.35);
+  font-size: var(--app-name-font);
+  font-weight: var(--app-label-weight, 500);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--control-text);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+}

@@ -422,6 +422,11 @@
   "appearance.appIconsHint": "Большие значки заполняют плитку. Маленькие показывают компактный значок с названием.",
   "appearance.iconsLarge": "Большие",
   "appearance.iconsSmall": "Маленькие",
-  "appearance.appNames": "Показывать названия приложений",
-  "appearance.appNamesHint": "Добавляет название приложения внизу каждой плитки для единообразия."
+  "appearance.appNames": "Названия приложений",
+  "appearance.appNamesHint": "Добавляет название приложения внизу каждой плитки для единообразия.",
+  "appearance.nameInside": "На плитке",
+  "appearance.nameBelow": "Под плиткой",
+  "appearance.nameSize": "Размер названия",
+  "appearance.nameNone": "Нет",
+  "appearance.nameSample": "Приложение"
 }

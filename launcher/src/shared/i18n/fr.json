@@ -422,6 +422,11 @@
   "appearance.appIconsHint": "Les grandes icônes remplissent la vignette. Les petites icônes affichent une icône compacte avec le nom.",
   "appearance.iconsLarge": "Grandes",
   "appearance.iconsSmall": "Petites",
-  "appearance.appNames": "Afficher les noms des applications",
-  "appearance.appNamesHint": "Ajoute le nom de l'application en bas de chaque vignette pour un rendu uniforme."
+  "appearance.appNames": "Noms des applis",
+  "appearance.appNamesHint": "Ajoute le nom de l'application en bas de chaque vignette pour un rendu uniforme.",
+  "appearance.nameInside": "Sur la tuile",
+  "appearance.nameBelow": "Sous la tuile",
+  "appearance.nameSize": "Taille du nom",
+  "appearance.nameNone": "Aucun",
+  "appearance.nameSample": "Appli"
 }

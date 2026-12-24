@@ -140,3 +140,16 @@ test("a package icon may be enlarged by at most a quarter so it stays sharp", ()
     assert.equal(iconMaxPx(w, h), expected, w + "x" + h);
   }
 });
+
+test("saved word name sizes carry over to the percentage steps", () => {
+  const { launcherConfig } = loadTypeScript("launcher/src/launcherConfig.ts");
+  const { DEFAULT_SETTINGS } = loadTypeScript("launcher/src/services/preferences/defaults.ts");
+  const { normalizeSettings } = loadTypeScript("launcher/src/services/preferences/normalizeSettings.ts");
+  const locale = { timeFormat: () => "24", tempUnit: () => "C" };
+  const size = (appNameSize) =>
+    normalizeSettings({ appNameSize }, DEFAULT_SETTINGS, locale, launcherConfig.SPEED).appNameSize;
+  assert.equal(size("very-large"), "165");
+  assert.equal(size("large"), "130");
+  assert.equal(size("200"), "200");
+  assert.equal(size("small"), "100");
+});

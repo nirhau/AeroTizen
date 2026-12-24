@@ -57,6 +57,9 @@ const location = (value: unknown): WeatherLocation | null => {
 };
 
 // Validate current-schema values before publishing a snapshot or writing storage.
+// Name sizes were words before there were six steps.
+const LEGACY_NAME_SIZES: Readonly<Record<string, string>> = { medium: "100", large: "130", "very-large": "165" };
+
 export const normalizeSettings = (
   value: unknown,
   defaults: SettingsDefaults,
@@ -120,6 +123,12 @@ export const normalizeSettings = (
     showContinueWatchingHeading: boolean(data.showContinueWatchingHeading, defaults.showContinueWatchingHeading),
     showInputsHeading: boolean(data.showInputsHeading, defaults.showInputsHeading),
     appIconStyle: choice(data.appIconStyle, ["fill", "compact"] as const, defaults.appIconStyle),
+    appNamePosition: choice(data.appNamePosition, ["inside", "below"] as const, defaults.appNamePosition),
+    appNameSize: choice(
+      LEGACY_NAME_SIZES[String(data.appNameSize)] ?? data.appNameSize,
+      ["100", "115", "130", "145", "165", "200"] as const,
+      defaults.appNameSize,
+    ),
     showAppNames: boolean(data.showAppNames, defaults.showAppNames),
     showLiveTv: boolean(data.showLiveTv, defaults.showLiveTv),
     hideDisconnectedHdmi: boolean(data.hideDisconnectedHdmi, defaults.hideDisconnectedHdmi),
