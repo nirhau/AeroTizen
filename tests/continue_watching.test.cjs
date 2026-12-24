@@ -692,3 +692,46 @@ test("disposing the feed owner also blocks a pending Samsung native launch", () 
   ready();
   assert.equal(h.launches.length, 0);
 });
+
+test("a dismissed card stays hidden until the app reports newer activity", () => {
+  const h = harness();
+  h.cw.start();
+  h.enable();
+  h.respond(0, [card("a", 1000), card("b", 900)]);
+  const [first, second] = h.cw.getSnapshot().items;
+  assert.deepEqual(
+    [first.key, second.key].map((key) => key.split(":")[1]),
+    ["a", "b"],
+  );
+  h.cw.dismiss(first);
+  assert.deepEqual(
+    h.cw.getSnapshot().items.map((item) => item.key.split(":")[1]),
+    ["b"],
+  );
+  // The same record on a later read is still hidden.
+  h.cw.refresh();
+  h.respond(1, [card("a", 1000), card("b", 900)]);
+  assert.deepEqual(
+    h.cw.getSnapshot().items.map((item) => item.key.split(":")[1]),
+    ["b"],
+  );
+  // Watching it again makes it return.
+  h.cw.refresh();
+  h.respond(2, [card("a", 1500), card("b", 900)]);
+  assert.deepEqual(
+    h.cw.getSnapshot().items.map((item) => item.key.split(":")[1]),
+    ["a", "b"],
+  );
+});
+
+test("dismiss ignores items that are no longer shown and works after dispose safely", () => {
+  const h = harness();
+  h.cw.start();
+  h.enable();
+  h.respond(0, [card("a", 1000)]);
+  const [item] = h.cw.getSnapshot().items;
+  h.cw.dismiss({ ...item });
+  assert.equal(h.cw.getSnapshot().items.length, 1);
+  h.cw.dispose();
+  assert.doesNotThrow(() => h.cw.dismiss(item));
+});

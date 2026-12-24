@@ -119,6 +119,7 @@ export interface ContinueItem {
   readonly sourceIcon?: string;
   readonly sourceId: string;
   readonly sourceName: string;
+  readonly subtitle?: string;
   readonly thumbnailImage?: string;
   readonly title: string;
 }

@@ -20,7 +20,7 @@ export const AppActionsMenu = ({ env }: { env: HomeEnvironment }) => {
   const selected = useAppActionsMenuInput(env, menu, panel, choices.length);
   const [position, setPosition] = useState({ left: "0px", top: "0px" });
   useLayoutEffect(() => {
-    const origin = menu && env.nodes.get("app:" + menu.id);
+    const origin = menu && env.nodes.get(menu.id.startsWith("continue:") ? menu.id : "app:" + menu.id);
     const element = panel.current;
     if (!origin || !element) {
       return;

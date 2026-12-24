@@ -40,6 +40,39 @@ const STARTUP_WINDOW_MS = 300000;
 const CLOCK_CHANGE_MS = 1000;
 const byName = (left: ContinueSource, right: ContinueSource) => left.name.localeCompare(right.name);
 
+const DISMISSED_KEY = "aerotizen.continue.dismissed.v1";
+const MAX_DISMISSED = 200;
+
+// A removed card stays hidden until the app reports newer activity for it.
+const readDismissed = (): ReadonlyMap<string, number> => {
+  try {
+    const stored: unknown = JSON.parse(window.localStorage.getItem(DISMISSED_KEY) || "[]");
+    return new Map(
+      (Array.isArray(stored) ? (stored as unknown[]) : [])
+        .filter(
+          (entry): entry is [string, number] =>
+            Array.isArray(entry) && typeof entry[0] === "string" && typeof entry[1] === "number",
+        )
+        .slice(-MAX_DISMISSED),
+    );
+  } catch {
+    return new Map();
+  }
+};
+
+const rememberDismissed = (previous: ReadonlyMap<string, number>, item: ContinueFeedItem) => {
+  const next = new Map(previous);
+  next.delete(item.key);
+  next.set(item.key, item.timestamp);
+  const kept = new Map([...next].slice(-MAX_DISMISSED));
+  try {
+    window.localStorage.setItem(DISMISSED_KEY, JSON.stringify([...kept]));
+  } catch {
+    /* Storage may be unavailable or full; the card is then hidden for this session only. */
+  }
+  return kept;
+};
+
 export const createContinueWatchingService = ({
   apps,
   artwork,
@@ -108,6 +141,7 @@ export const createContinueWatchingService = ({
   const status = (source: ContinueSource, value: string) => {
     sources = sources.map((entry) => (entry.id === source.id ? { ...entry, status: value } : entry));
   };
+  let dismissed = readDismissed();
   const merge = () => {
     const previous = new Map(items.map((item) => [item.key, item]));
     const next = sources
@@ -115,6 +149,7 @@ export const createContinueWatchingService = ({
         (records, source) => records.concat(normalizeContinueItems(source, feeds.get(source.id) || [], now())),
         [],
       )
+      .filter((item) => !dismissed.has(item.key) || item.timestamp > (dismissed.get(item.key) ?? 0))
       .map((item, index) => ({ item, index }))
       .sort((left, right) => right.item.timestamp - left.item.timestamp || left.index - right.index)
       .slice(0, 30)
@@ -323,6 +358,13 @@ export const createContinueWatchingService = ({
       const active = items.find((entry) => entry === item);
       if (!disposed && active) {
         candidates.get(active.sourceId)?.provider.open(active);
+      }
+    },
+    dismiss(item) {
+      const active = items.find((entry) => entry === item);
+      if (!disposed && active) {
+        dismissed = rememberDismissed(dismissed, active);
+        merge();
       }
     },
     watchBackdrop: (item, show) => watchArtwork("backdrop", item, show),

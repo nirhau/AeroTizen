@@ -416,5 +416,6 @@
   "inputs.ipProbe.readFailed": "The TV paired, but the active input could not be read.",
   "inputs.ipProbe.scanFailed": "Wait for the TV inputs to load, then try again.",
   "inputs.ipProbe.storageFailed": "{{appName}} could not save the input.",
-  "inputs.ipProbe.unavailable": "The TV background service did not respond."
+  "inputs.ipProbe.unavailable": "The TV background service did not respond.",
+  "continue.removeItem": "Remove from Continue Watching"
 }

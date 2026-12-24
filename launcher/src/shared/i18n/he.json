@@ -15,7 +15,7 @@
   "home.greetingMorning": "בוקר טוב.",
   "home.greetingAfternoon": "צהריים טובים.",
   "home.greetingEvening": "ערב טוב.",
-  "home.dayWeather": "{{condition}}, בין \u200e{{low}} ל-\u200e{{high}}.",
+  "home.dayWeather": "{{condition}}, בין ‎{{low}} ל-‎{{high}}.",
   "home.sunrise": "זריחה בשעה {{time}}",
   "home.sunset": "שקיעה בשעה {{time}}",
   "home.appActions": "פעולות באפליקציה",
@@ -296,8 +296,8 @@
   "weather.hide": "הסתרת מזג האוויר",
   "weather.showLocation": "הצגת המיקום",
   "weather.hideLocation": "הסתרת המיקום",
-  "weather.fahrenheit": "\u200e°F  פרנהייט",
-  "weather.celsius": "\u200e°C  צלזיוס",
+  "weather.fahrenheit": "‎°F  פרנהייט",
+  "weather.celsius": "‎°C  צלזיוס",
   "weather.title": "מזג אוויר",
   "weather.visibility": "הצגת מזג האוויר",
   "common.automatic": "אוטומטי",
@@ -416,5 +416,6 @@
   "inputs.ipProbe.readFailed": "הטלוויזיה צומדה, אבל לא ניתן היה לקרוא את המקור הפעיל.",
   "inputs.ipProbe.scanFailed": "המתינו עד שמקורות הטלוויזיה ייטענו ונסו שוב.",
   "inputs.ipProbe.storageFailed": "{{appName}} לא הצליח לשמור את המקור.",
-  "inputs.ipProbe.unavailable": "שירות הרקע של הטלוויזיה לא הגיב."
+  "inputs.ipProbe.unavailable": "שירות הרקע של הטלוויזיה לא הגיב.",
+  "continue.removeItem": "הסר מהמשך צפייה"
 }

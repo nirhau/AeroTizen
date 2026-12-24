@@ -36,6 +36,7 @@ export interface ContinueWatchingPlatform {
 export type ContinueArtwork = { readonly status: "pending" } | { readonly status: "ready"; readonly url?: string };
 
 export interface ContinueWatchingService extends Store<ContinueWatchingSnapshot> {
+  dismiss?(item: ContinueItem): void;
   dispose(): void;
   open(item: ContinueItem): void;
   refresh(choicesChanged?: boolean): void;

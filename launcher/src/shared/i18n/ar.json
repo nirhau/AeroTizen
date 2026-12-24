@@ -15,7 +15,7 @@
   "home.greetingMorning": "صباح الخير.",
   "home.greetingAfternoon": "طاب يومك.",
   "home.greetingEvening": "مساء الخير.",
-  "home.dayWeather": "{{condition}}، من \u200e{{low}} إلى \u200e{{high}}.",
+  "home.dayWeather": "{{condition}}، من ‎{{low}} إلى ‎{{high}}.",
   "home.sunrise": "الشروق الساعة {{time}}",
   "home.sunset": "الغروب الساعة {{time}}",
   "home.appActions": "إجراءات التطبيق",
@@ -296,8 +296,8 @@
   "weather.hide": "إخفاء الطقس",
   "weather.showLocation": "إظهار الموقع",
   "weather.hideLocation": "إخفاء الموقع",
-  "weather.fahrenheit": "\u200e°F  فهرنهايت",
-  "weather.celsius": "\u200e°C  مئوية",
+  "weather.fahrenheit": "‎°F  فهرنهايت",
+  "weather.celsius": "‎°C  مئوية",
   "weather.title": "الطقس",
   "weather.visibility": "إظهار الطقس",
   "common.automatic": "تلقائي",
@@ -416,5 +416,6 @@
   "inputs.ipProbe.readFailed": "تم اقتران التلفاز، لكن تعذرت قراءة الإدخال النشط.",
   "inputs.ipProbe.scanFailed": "انتظر حتى يتم تحميل إدخالات التلفاز، ثم أعد المحاولة.",
   "inputs.ipProbe.storageFailed": "تعذّر على {{appName}} حفظ الإدخال.",
-  "inputs.ipProbe.unavailable": "لم تستجب خدمة التلفاز التي تعمل في الخلفية."
+  "inputs.ipProbe.unavailable": "لم تستجب خدمة التلفاز التي تعمل في الخلفية.",
+  "continue.removeItem": "إزالة من متابعة المشاهدة"
 }

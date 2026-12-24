@@ -3,8 +3,18 @@ import type { ContinueSource } from "../../contracts/launcher";
 import { readImdbId } from "../../shared/continueWatchingArtwork";
 
 const text = (value: unknown, limit: number) => (typeof value === "string" ? value.slice(0, limit) : "");
-const imageUrl = (value: unknown) =>
-  typeof value === "string" && /^https?:\/\//i.test(value) ? text(value, 4000) : "";
+// A feed may carry one small picture of its own (for example a saved frame) instead of a link.
+const MAX_EMBEDDED_IMAGE = 60000;
+const EMBEDDED_IMAGE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const imageUrl = (value: unknown) => {
+  if (typeof value !== "string") {
+    return "";
+  }
+  if (/^https?:\/\//i.test(value)) {
+    return text(value, 4000);
+  }
+  return value.length <= MAX_EMBEDDED_IMAGE && EMBEDDED_IMAGE.test(value) ? value : "";
+};
 const nonnegative = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0);
 
 const readMediaKind = (value: unknown): ContinueFeedItem["mediaKind"] => {
@@ -63,6 +73,7 @@ export const normalizeContinueItems = (source: ContinueSource, records: unknown,
     }
     const thumbnail = imageUrl(record.thumbnail_url);
     const background = imageUrl(record.background_url);
+    const subtitle = text(record.subtitle, 120).trim();
     const imdbId = readImdbId(record.imdb_id) ?? (source.supportsSeparateBackdrop ? readImdbId(id) : undefined);
     const season = nonnegative(record.season);
     const episode = nonnegative(record.episode);
@@ -81,6 +92,7 @@ export const normalizeContinueItems = (source: ContinueSource, records: unknown,
       duration: nonnegative(record.duration),
       playback: nonnegative(record.playback),
       timestamp: activity(record.timestamp, now),
+      ...(subtitle ? { subtitle } : {}),
       image: imageUrl(record.image_url),
       ...(thumbnail ? { thumbnailImage: thumbnail } : {}),
       ...(background ? { backgroundImage: background } : {}),

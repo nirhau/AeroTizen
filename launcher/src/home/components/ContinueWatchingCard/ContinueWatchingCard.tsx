@@ -42,6 +42,7 @@ export const ContinueWatchingCard = memo(
     const { t } = useTranslation();
     const episode =
       item.season > 0 && item.episode > 0 ? t("continue.episode", { season: item.season, episode: item.episode }) : "";
+    const detail = [episode, item.subtitle].filter(Boolean).join(" · ");
     const artworkNode = useRef<HTMLDivElement>(null);
     const blurNode = useRef<HTMLCanvasElement>(null);
     const service = env.runtime.continueWatching;
@@ -140,16 +141,16 @@ export const ContinueWatchingCard = memo(
             <div class={styles.label} data-continue-part="label">
               <div class={styles.details}>
                 <div
-                  class={styles.title + (episode ? " " + text.truncate : "")}
+                  class={styles.title + (detail ? " " + text.truncate : "")}
                   data-continue-part="title"
                   dir="auto"
-                  data-single-line={episode ? "true" : undefined}
+                  data-single-line={detail ? "true" : undefined}
                 >
                   {item.title}
                 </div>
-                {episode ? (
+                {detail ? (
                   <div class={styles.episode} data-continue-part="episode">
-                    {episode}
+                    {detail}
                   </div>
                 ) : null}
               </div>

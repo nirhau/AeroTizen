@@ -416,5 +416,6 @@
   "inputs.ipProbe.readFailed": "De Fernseh esch kopplet, aber de aktiv Iigang het ned chöne gläse wärde.",
   "inputs.ipProbe.scanFailed": "Wart, bis d Fernseh-Iigäng glade sind, ond probiers denn nomou.",
   "inputs.ipProbe.storageFailed": "{{appName}} het de Iigang ned chöne speichere.",
-  "inputs.ipProbe.unavailable": "De Fernseh-Hintergronddienscht het ned gantwortet."
+  "inputs.ipProbe.unavailable": "De Fernseh-Hintergronddienscht het ned gantwortet.",
+  "continue.removeItem": "Us «Wiiterluege» näh"
 }

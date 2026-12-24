@@ -416,5 +416,6 @@
   "inputs.ipProbe.readFailed": "Le téléviseur est associé, mais la lecture de l’entrée active a échoué.",
   "inputs.ipProbe.scanFailed": "Attendez le chargement des entrées du téléviseur, puis réessayez.",
   "inputs.ipProbe.storageFailed": "{{appName}} n’a pas pu enregistrer l’entrée.",
-  "inputs.ipProbe.unavailable": "Le service en arrière-plan du téléviseur n’a pas répondu."
+  "inputs.ipProbe.unavailable": "Le service en arrière-plan du téléviseur n’a pas répondu.",
+  "continue.removeItem": "Retirer de « Continuer à regarder »"
 }

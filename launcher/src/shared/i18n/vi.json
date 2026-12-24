@@ -416,5 +416,6 @@
   "inputs.ipProbe.readFailed": "TV đã ghép nối nhưng không đọc được nguồn vào đang dùng.",
   "inputs.ipProbe.scanFailed": "Hãy đợi TV tải xong các nguồn vào rồi thử lại.",
   "inputs.ipProbe.storageFailed": "{{appName}} không lưu được nguồn vào.",
-  "inputs.ipProbe.unavailable": "Dịch vụ nền của TV không phản hồi."
+  "inputs.ipProbe.unavailable": "Dịch vụ nền của TV không phản hồi.",
+  "continue.removeItem": "Xóa khỏi mục Tiếp tục xem"
 }

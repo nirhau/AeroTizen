@@ -416,5 +416,6 @@
   "inputs.ipProbe.readFailed": "A TV foi pareada, mas não foi possível ler a entrada ativa.",
   "inputs.ipProbe.scanFailed": "Aguarde as entradas da TV carregarem e tente novamente.",
   "inputs.ipProbe.storageFailed": "O {{appName}} não conseguiu salvar a entrada.",
-  "inputs.ipProbe.unavailable": "O serviço em segundo plano da TV não respondeu."
+  "inputs.ipProbe.unavailable": "O serviço em segundo plano da TV não respondeu.",
+  "continue.removeItem": "Remover de «Continuar assistindo»"
 }

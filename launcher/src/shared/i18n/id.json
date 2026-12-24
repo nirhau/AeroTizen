@@ -416,5 +416,6 @@
   "inputs.ipProbe.readFailed": "TV berhasil dipasangkan, tetapi input aktif tidak dapat dibaca.",
   "inputs.ipProbe.scanFailed": "Tunggu input TV selesai dimuat, lalu coba lagi.",
   "inputs.ipProbe.storageFailed": "{{appName}} tidak dapat menyimpan input.",
-  "inputs.ipProbe.unavailable": "Layanan latar belakang TV tidak merespons."
+  "inputs.ipProbe.unavailable": "Layanan latar belakang TV tidak merespons.",
+  "continue.removeItem": "Hapus dari Lanjutkan Menonton"
 }

@@ -24,7 +24,7 @@ afterEach(() => {
   document.documentElement.dir = "ltr";
 });
 
-const harness = () => {
+const harness = (extra: { choices?: readonly HomeMenuChoice[]; node?: string } = {}) => {
   const state = createStore<HomeState>({
     active: true,
     page: "home",
@@ -48,10 +48,10 @@ const harness = () => {
   const dismiss = vi.fn(close);
   const env: Pick<HomeEnvironment, "state" | "nodes" | "choose" | "dismiss" | "menuChoices"> = {
     state,
-    nodes: new Map([["app:demo", origin]]),
+    nodes: new Map([[extra.node ?? "app:demo", origin]]),
     choose,
     dismiss,
-    menuChoices: () => MENU_CHOICES,
+    menuChoices: () => extra.choices ?? MENU_CHOICES,
   };
   const parent = vi.fn(() => "native" as const);
   const cancelParent = vi.fn();
@@ -74,7 +74,7 @@ const harness = () => {
     await down(code);
     await up(code);
   };
-  const open = () => act(() => state.set({ ...state.getSnapshot(), menu: { id: "demo" } }));
+  const open = (id = "demo") => act(() => state.set({ ...state.getSnapshot(), menu: { id } }));
   return { ...result, state, input, root, parent, cancelParent, choose, dismiss, origin, down, up, press, open };
 };
 
@@ -191,4 +191,16 @@ test("reactivating Home returns focus to the open menu and retains selection", a
   await act(() => h.state.set({ ...h.state.getSnapshot(), active: true }));
   expect(document.activeElement).toBe(screen.getByRole("menu"));
   expect(screen.getByRole("menuitem", { name: "Remove from Home" }).getAttribute("aria-selected")).toBe("true");
+});
+
+test("a Continue Watching card opens a menu with a single removal action next to that card", async () => {
+  const h = harness({ node: "continue:video:1", choices: [{ action: "remove", label: "continue.removeItem" }] });
+  h.origin.getBoundingClientRect = () =>
+    ({ left: 40, right: 240, top: 100, bottom: 220, width: 200, height: 120 }) as DOMRect;
+  await h.open("continue:video:1");
+  const item = screen.getByRole("menuitem", { name: "Remove from Continue Watching" });
+  expect(screen.getAllByRole("menuitem")).toHaveLength(1);
+  expect(item.getAttribute("aria-selected")).toBe("true");
+  await h.press(KEY.ENTER);
+  expect(h.choose).toHaveBeenCalledExactlyOnceWith(0);
 });

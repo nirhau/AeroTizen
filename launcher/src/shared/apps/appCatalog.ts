@@ -5,6 +5,8 @@ import { artworkAlias } from "./appNames";
 
 interface AppVariant {
   readonly appId: string;
+  /** Shared-storage JSON feed the app writes for Continue Watching, e.g. documents/App/feed.json. */
+  readonly continueFeed?: string;
   readonly preloaded?: boolean;
   readonly sideloaded?: boolean;
   readonly storeId?: string;
@@ -23,6 +25,7 @@ export interface AppCatalog {
   readonly apps: readonly AppCatalogEntry[];
   artworkStoreId(app: ArtworkIdentity): string | null;
   isSideloaded(id: string): boolean;
+  continueFeedFile(id: string): string | null;
   preloadedStoreId(id: string): string | null;
   storeId(id: string): string | null;
   storeIdByName(name: string): string | null;
@@ -31,6 +34,7 @@ export interface AppCatalog {
 export const createAppCatalog = (entries: readonly AppCatalogEntry[]): AppCatalog => {
   const byId = new Map<string, string | null>();
   const byName = new Map<string, string | null>();
+  const feeds = new Map<string, string>();
   const byEntryName = new Map<string, string>();
   const preloaded = new Map<string, string>();
   const sideloaded = new Set<string>();
@@ -39,6 +43,9 @@ export const createAppCatalog = (entries: readonly AppCatalogEntry[]): AppCatalo
       const storeId = variant.storeId || null;
       if (variant.appId) {
         byId.set(variant.appId, storeId);
+        if (variant.continueFeed) {
+          feeds.set(variant.appId, variant.continueFeed);
+        }
       }
       if (variant.storeId) {
         byId.set(variant.storeId, storeId);
@@ -71,6 +78,7 @@ export const createAppCatalog = (entries: readonly AppCatalogEntry[]): AppCatalo
     isSideloaded: (id: string) => sideloaded.has(id),
     preloadedStoreId: (id: string) => preloaded.get(id) || null,
     storeId: (id: string) => byId.get(id) || null,
+    continueFeedFile: (id: string) => feeds.get(id) || null,
     storeIdByName: (name: string) => byEntryName.get(artworkAlias(name)) || null,
   });
 };

@@ -416,5 +416,6 @@
   "inputs.ipProbe.readFailed": "Der TV wurde gekoppelt, aber der aktive Eingang konnte nicht gelesen werden.",
   "inputs.ipProbe.scanFailed": "Warte, bis die TV-Eingänge geladen sind, und versuche es dann erneut.",
   "inputs.ipProbe.storageFailed": "{{appName}} konnte den Eingang nicht speichern.",
-  "inputs.ipProbe.unavailable": "Der TV-Hintergrunddienst hat nicht geantwortet."
+  "inputs.ipProbe.unavailable": "Der TV-Hintergrunddienst hat nicht geantwortet.",
+  "continue.removeItem": "Aus «Weiterschauen» entfernen"
 }

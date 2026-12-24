@@ -35,6 +35,7 @@ import { createLauncherInstallPlatform } from "./platform/tizen/createLauncherIn
 import { createNativeNavigation } from "./platform/tizen/createNativeNavigation";
 import { createNetworkPlatform } from "./platform/tizen/createNetworkPlatform";
 import { createSamsungContinueWatchingProvider } from "./platform/tizen/createSamsungContinueWatchingProvider";
+import { createSharedFileContinueWatchingProvider } from "./platform/tizen/createSharedFileContinueWatchingProvider";
 import { createStremioContinueWatchingProvider } from "./platform/tizen/createStremioContinueWatchingProvider";
 import { createWeatherPlatform } from "./platform/tizen/createWeatherPlatform";
 import { defaultTemperatureUnit } from "./platform/tizen/defaultTemperatureUnit";
@@ -238,6 +239,7 @@ const continueWatching =
         createRequest: () => new XMLHttpRequest(),
         timers: window,
       }),
+      createSharedFileContinueWatchingProvider({ catalog: appCatalog, runtime }),
       createSamsungContinueWatchingProvider({
         catalog: appCatalog,
         runtime,

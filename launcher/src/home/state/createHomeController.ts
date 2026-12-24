@@ -19,6 +19,8 @@ const HOME_MENU_CHOICES = [
   { action: "move", label: "home.move" },
   { action: "remove", label: "home.removeFromHome" },
 ] as const;
+const CONTINUE_PREFIX = "continue:";
+const CONTINUE_MENU_CHOICES = [{ action: "remove", label: "continue.removeItem" }] as const;
 const APP_MENU_CHOICES = {
   add: { action: "add", label: "home.addToHome" },
   remove: { action: "remove", label: "home.removeFromHome" },
@@ -233,7 +235,7 @@ export const createHomeController = (
       runtime.hideToast();
       cancelPress();
     }
-    if (pending.menu && !ids().includes(pending.menu.id)) {
+    if (pending.menu && !pending.menu.id.startsWith(CONTINUE_PREFIX) && !ids().includes(pending.menu.id)) {
       update({ menu: null });
       cancelPress();
     }
@@ -377,6 +379,9 @@ export const createHomeController = (
     }
   };
   const menuChoices = (): readonly HomeMenuChoice[] => {
+    if (state.getSnapshot().menu?.id.startsWith(CONTINUE_PREFIX)) {
+      return CONTINUE_MENU_CHOICES;
+    }
     if (state.getSnapshot().page === "home") {
       return HOME_MENU_CHOICES;
     }
@@ -390,6 +395,20 @@ export const createHomeController = (
       return;
     }
     update({ menu: null });
+    if (menu.id.startsWith(CONTINUE_PREFIX)) {
+      const item = runtime.continueWatching
+        .getSnapshot()
+        .items.find((entry) => CONTINUE_PREFIX + entry.key === menu.id);
+      const row = rows().allRows.find((keys) => keys.includes(menu.id));
+      const at = row ? row.indexOf(menu.id) : -1;
+      const neighbour = row ? (row[at + 1] ?? row[at - 1]) : undefined;
+      if (item) {
+        runtime.continueWatching.dismiss?.(item);
+      }
+      update({ selected: neighbour ?? "home-tab" });
+      focus();
+      return;
+    }
     if (choice.action === "move") {
       update({ moving: menu.id, draft: [...homeIds()] });
       env.showMoveInstructions();
@@ -452,6 +471,8 @@ export const createHomeController = (
           timer = undefined;
           if (enterDown && selected.startsWith("app:")) {
             update({ menu: { id: selected.slice(4) } });
+          } else if (enterDown && selected.startsWith(CONTINUE_PREFIX)) {
+            update({ menu: { id: selected } });
           }
         }, runtime.config.LONG_PRESS_MS);
         return;

@@ -111,9 +111,9 @@ test("verified sideloaded apps never map to a store", () => {
   const sideloaded = A.catalog.apps.filter((entry) => entry.variants.some((variant) => variant.sideloaded));
   assert.deepEqual(
     Array.from(sideloaded, (entry) => entry.key),
-    ["aiostreams", "tizenbrew"],
+    ["aiostreams", "smoothil", "tizenbrew"],
   );
-  for (const appId of ["io.github.viren070.aiostreams", "xvvl3S1bvH.TizenBrewStandalone"]) {
+  for (const appId of ["io.github.viren070.aiostreams", "RyTV2025A1.RelayTV", "xvvl3S1bvH.TizenBrewStandalone"]) {
     assert.equal(A.catalog.isSideloaded(appId), true);
     assert.equal(A.catalog.storeId(appId), null);
     assert.equal(A.catalog.preloadedStoreId(appId), null);
