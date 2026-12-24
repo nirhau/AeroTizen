@@ -6,6 +6,7 @@ import { createStore } from "../../shared/state/createStore";
 import { ADD_APPS_KEY } from "../homeControls";
 import type { HomeEnvironment, HomeMenuChoice, HomeState, Page } from "../types";
 
+import { getHomeTiles, getInputSlots, inputTileKey, isInputKey } from "./homeTiles";
 import { revealHorizontalItem } from "./horizontalScroll";
 import { createProgrammeMemory } from "./programmeMemory";
 
@@ -20,6 +21,9 @@ const HOME_MENU_CHOICES = [
   { action: "remove", label: "home.removeFromHome" },
 ] as const;
 const CONTINUE_PREFIX = "continue:";
+// An input cannot be removed from Home, only moved.
+const INPUT_MENU_CHOICES = [{ action: "move", label: "home.move" }] as const;
+const toTileKey = (id: string) => (isInputKey(id) ? id : "app:" + id);
 const CONTINUE_MENU_CHOICES = [{ action: "remove", label: "continue.removeItem" }] as const;
 const APP_MENU_CHOICES = {
   add: { action: "add", label: "home.addToHome" },
@@ -168,19 +172,30 @@ export const createHomeController = (
         state.set({ ...before, ...patch });
       }
     });
-  const homeIds = () => {
-    const saved =
-      state.getSnapshot().draft ||
-      (settings.getSnapshot().homeInitialized ? settings.getSnapshot().home : [runtime.config.FIREPLACE_ID]);
-    // Movement must address the same visible IDs as the grid, not stale saved apps.
-    return saved.filter(
-      (id) => id === runtime.config.FIREPLACE_ID || !inventory.getSnapshot().ready || runtime.apps.byId(id),
-    );
-  };
-  const ids = () =>
-    state.getSnapshot().page === "home" ? homeIds() : inventory.getSnapshot().apps.map((app) => app.id);
-  const scrollApps = () => state.getSnapshot().page === "home" && usesHomeAppRail(settings.getSnapshot());
   const unifiedInputs = () => settings.getSnapshot().inputsPlacement === "apps";
+  const isApp = (id: string) =>
+    id === runtime.config.FIREPLACE_ID || !inventory.getSnapshot().ready || Boolean(runtime.apps.byId(id));
+  // Movement must address the same visible IDs as the grid, not stale saved apps.
+  const homeIds = () =>
+    (settings.getSnapshot().homeInitialized ? settings.getSnapshot().home : [runtime.config.FIREPLACE_ID]).filter(
+      isApp,
+    );
+  const homeTiles = () =>
+    getHomeTiles({
+      draft: state.getSnapshot().draft,
+      apps: homeIds(),
+      inputKeys: unifiedInputs() ? inventory.getSnapshot().inputs.map(inputTileKey) : [],
+      slots: settings.getSnapshot().inputSlots,
+      isApp,
+    });
+  const ids = () =>
+    state.getSnapshot().page === "home" ? homeTiles() : inventory.getSnapshot().apps.map((app) => app.id);
+  const saveTiles = (tiles: readonly string[]) =>
+    settings.update({
+      home: tiles.filter((id) => !isInputKey(id)),
+      ...(unifiedInputs() ? { inputSlots: { ...settings.getSnapshot().inputSlots, ...getInputSlots(tiles) } } : {}),
+    });
+  const scrollApps = () => state.getSnapshot().page === "home" && usesHomeAppRail(settings.getSnapshot());
   const getScroller = (key: string) => {
     if (key.startsWith("continue:")) {
       return {
@@ -195,16 +210,11 @@ export const createHomeController = (
     }
     return null;
   };
-  const sourceKey = (source: { type: string; number?: number }) => "input:" + source.type + ":" + source.number;
   const rows = () => {
     const preferences = settings.getSnapshot();
     const { page } = state.getSnapshot();
     const columns = getAppGridColumns(preferences.homeCardColumns, page);
-    const appKeys = ids().map((id) => "app:" + id);
-    // Inputs shown as tiles continue the app grid, so they move and wrap with it.
-    if (page === "home" && unifiedInputs()) {
-      appKeys.push(...inventory.getSnapshot().inputs.map(sourceKey));
-    }
+    const appKeys = ids().map(toTileKey);
     const all = page === "apps" ? [ADD_APPS_KEY, ...appKeys] : appKeys;
     const rowLength = scrollApps() ? Math.max(1, all.length) : columns;
     const appRows = Array.from({ length: Math.ceil(all.length / rowLength) }, (_, index) =>
@@ -222,7 +232,7 @@ export const createHomeController = (
     const { items, inputs } = inventory.getSnapshot();
     const continueRows =
       preferences.continueWatching && items.length ? [items.map((item) => "continue:" + item.key)] : [];
-    const inputRows = inputs.length && !unifiedInputs() ? [inputs.map(sourceKey)] : [];
+    const inputRows = inputs.length && !unifiedInputs() ? [inputs.map(inputTileKey)] : [];
     const layout = getHomeLayout(preferences.homeLayout);
     const sectionRows = { apps: appRows, continueWatching: continueRows, inputs: inputRows };
     for (const section of [...layout.main, ...layout.belowFold]) {
@@ -331,7 +341,7 @@ export const createHomeController = (
   const endMove = () => {
     const draft = state.getSnapshot().draft;
     if (draft) {
-      settings.update({ home: [...homeIds()] });
+      saveTiles(homeTiles());
     }
     update({ moving: null, draft: null });
     runtime.hideToast();
@@ -378,7 +388,7 @@ export const createHomeController = (
         runtime.continueWatching.open(item);
       }
     } else {
-      const source = inventory.getSnapshot().inputs.find((source) => sourceKey(source) === key);
+      const source = inventory.getSnapshot().inputs.find((source) => inputTileKey(source) === key);
       if (source) {
         runtime.inputs.show(source);
       }
@@ -387,6 +397,9 @@ export const createHomeController = (
   const menuChoices = (): readonly HomeMenuChoice[] => {
     if (state.getSnapshot().menu?.id.startsWith(CONTINUE_PREFIX)) {
       return CONTINUE_MENU_CHOICES;
+    }
+    if (isInputKey(state.getSnapshot().menu?.id || "")) {
+      return INPUT_MENU_CHOICES;
     }
     if (state.getSnapshot().page === "home") {
       return HOME_MENU_CHOICES;
@@ -416,23 +429,27 @@ export const createHomeController = (
       return;
     }
     if (choice.action === "move") {
-      update({ moving: menu.id, draft: [...homeIds()] });
+      update({ moving: menu.id, draft: [...homeTiles()] });
       env.showMoveInstructions();
       focus();
       return;
     }
     const before = ids();
     const at = before.indexOf(menu.id);
-    const home = [...homeIds()];
-    settings.update({
-      home: choice.action === "add" ? [...home, menu.id] : home.filter((id) => id !== menu.id),
-    });
+    if (choice.action === "add") {
+      settings.update({ home: [...homeIds(), menu.id] });
+    } else if (state.getSnapshot().page === "home") {
+      // Saved from the visible order, so inputs keep their neighbours.
+      saveTiles(before.filter((id) => id !== menu.id));
+    } else {
+      settings.update({ home: homeIds().filter((id) => id !== menu.id) });
+    }
     if (state.getSnapshot().page === "home") {
       const after = ids();
       const nextApp = after[Math.min(Math.max(at, 0), after.length - 1)];
       const firstInput = inventory.getSnapshot().inputs[0];
-      const fallback = firstInput ? sourceKey(firstInput) : "home-tab";
-      update({ selected: nextApp ? "app:" + nextApp : fallback });
+      const fallback = firstInput ? inputTileKey(firstInput) : "home-tab";
+      update({ selected: nextApp ? toTileKey(nextApp) : fallback });
     }
     focus();
   };
@@ -459,7 +476,7 @@ export const createHomeController = (
         if (scrollApps() && (code === K.UP || code === K.DOWN)) {
           return;
         }
-        const home = [...homeIds()];
+        const home = [...homeTiles()];
         const from = home.indexOf(current.moving);
         const step = code === K.UP || code === K.DOWN ? settings.getSnapshot().homeCardColumns : 1;
         const to = Math.max(0, Math.min(home.length - 1, from + delta * step));
@@ -477,6 +494,8 @@ export const createHomeController = (
           timer = undefined;
           if (enterDown && selected.startsWith("app:")) {
             update({ menu: { id: selected.slice(4) } });
+          } else if (enterDown && isInputKey(selected) && unifiedInputs() && current.page === "home") {
+            update({ menu: { id: selected } });
           } else if (enterDown && selected.startsWith(CONTINUE_PREFIX)) {
             update({ menu: { id: selected } });
           }

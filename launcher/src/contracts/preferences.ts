@@ -44,6 +44,8 @@ export interface SettingsValues {
   homeCardColumns: number;
   homeLayout: HomeLayoutId;
   inputNames: Record<string, string>;
+  // Where each input was moved to among the Home apps, by tile key.
+  inputSlots: Record<string, number>;
   // Inputs sit in their own row, or as tiles after the Home apps.
   inputsPlacement: "dock" | "apps";
   language: string;

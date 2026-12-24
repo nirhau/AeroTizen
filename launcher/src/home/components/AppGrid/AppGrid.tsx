@@ -3,6 +3,7 @@ import type { SettingsSnapshot } from "../../../contracts/preferences";
 import { getAppGridColumns } from "../../../shared/apps/appCardSizes";
 import { usesHomeAppRail } from "../../../shared/homeLayout";
 import { useStoreSelector } from "../../../shared/hooks/useStore";
+import { inputTileKey, isInputKey } from "../../state/homeTiles";
 import type { HomeEnvironment, Page } from "../../types";
 import { AppCard } from "../AppCard";
 import { AppStoreCard } from "../AppStoreCard/AppStoreCard";
@@ -56,6 +57,10 @@ export const AppGrid = ({
     >
       {page === "apps" && <AppStoreCard env={env} registered={shown} />}
       {ids.map((id) => {
+        if (isInputKey(id)) {
+          const source = inputs.find((source) => inputTileKey(source) === id);
+          return source ? <InputTile key={id} env={env} source={source} /> : null;
+        }
         if (id === env.runtime.config.FIREPLACE_ID) {
           return <FireplaceCard key={id} env={env} registered={shown} />;
         }
@@ -70,9 +75,6 @@ export const AppGrid = ({
           />
         );
       })}
-      {inputs.map((source) => (
-        <InputTile key={env.runtime.inputs.portName(source)} env={env} source={source} />
-      ))}
     </HorizontalScroller>
   );
 };

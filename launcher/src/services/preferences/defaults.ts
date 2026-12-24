@@ -45,5 +45,6 @@ export const DEFAULT_SETTINGS: SettingsDefaults = {
   hideDisconnectedHdmi: false,
   hdmiKeepVisible: {},
   inputNames: {},
+  inputSlots: {},
   bluetoothNames: {},
 };

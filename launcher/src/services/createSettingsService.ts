@@ -42,6 +42,10 @@ const snapshot = (values: SettingsPreferences, previous?: SettingsSnapshot): Set
       previous && equalRecord(previous.bluetoothNames, values.bluetoothNames)
         ? previous.bluetoothNames
         : Object.freeze({ ...values.bluetoothNames }),
+    inputSlots:
+      previous && equalRecord(previous.inputSlots, values.inputSlots)
+        ? previous.inputSlots
+        : Object.freeze({ ...values.inputSlots }),
     hdmiKeepVisible:
       previous && equalRecord(previous.hdmiKeepVisible, values.hdmiKeepVisible)
         ? previous.hdmiKeepVisible

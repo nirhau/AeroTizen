@@ -4,8 +4,10 @@ import { useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { getInputPresentation } from "../../presentation/inputs";
 import { getInputArtwork } from "../../presentation/inputTiles";
+import { inputTileKey } from "../../state/homeTiles";
 import type { HomeEnvironment } from "../../types";
 import { HomeControl } from "../HomeControl/HomeControl";
+import { ReorderControls } from "../ReorderControls/ReorderControls";
 
 import styles from "./InputTile.module.css";
 
@@ -16,6 +18,8 @@ export const InputTile = ({ env, source }: { env: HomeEnvironment; source: Input
   const namePosition = useStoreSelector(env.settings, (state) => state.appNamePosition);
   const nameSize = useStoreSelector(env.settings, (state) => state.appNameSize);
   const showName = useStoreSelector(env.settings, (state) => state.showAppNames);
+  const key = inputTileKey(source);
+  const isMoving = useStoreSelector(env.state, (state) => state.moving === key);
   const label = env.runtime.inputs.label(source, source.type === "TV" ? t("inputs.liveTv") : undefined);
   const { kind, status, statusLabel, disconnected } = getInputPresentation(source, label, {
     recognized: Boolean(env.runtime.inputs.hasRecognizedDevice?.(source)),
@@ -35,7 +39,8 @@ export const InputTile = ({ env, source }: { env: HomeEnvironment; source: Input
       renderControl={({ className, children }) => (
         <HomeControl
           env={env}
-          controlKey={"input:" + source.type + ":" + source.number}
+          controlKey={key}
+          moving={isMoving}
           className={className + " " + styles.tile}
           dataAttributes={{
             "data-input-tile": "",
@@ -49,6 +54,7 @@ export const InputTile = ({ env, source }: { env: HomeEnvironment; source: Input
       )}
     >
       <span class={styles.status}>{t(statusLabel)}</span>
+      {isMoving ? <ReorderControls env={env} id={key} /> : null}
     </AppCard>
   );
 };

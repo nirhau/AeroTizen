@@ -6,6 +6,7 @@ import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
 import { getHomeLayoutView } from "../../layouts/homeLayoutViews";
+import { getHomeTiles, inputTileKey } from "../../state/homeTiles";
 import type { HomeEnvironment } from "../../types";
 import { AllAppsHint } from "../AllAppsHint/AllAppsHint";
 import { AppActionsMenu } from "../AppActionsMenu/AppActionsMenu";
@@ -35,12 +36,15 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const { ProgrammeFeature, Sections, programmeCardDetails, rootClass } = getHomeLayoutView(settings.homeLayout);
   const onHome = page === "home";
   const scrollMode = onHome ? definition.scroll : "offset";
-  const home = draft || (settings.homeInitialized ? settings.home : [env.runtime.config.FIREPLACE_ID]);
-  const visibleHome = home.filter(
-    (id) => id === env.runtime.config.FIREPLACE_ID || !ready || apps.some((app) => app.id === id),
-  );
   const unifiedInputs = settings.inputsPlacement === "apps";
   const tileInputs = unifiedInputs ? inputs : [];
+  const visibleHome = getHomeTiles({
+    draft,
+    apps: settings.homeInitialized ? settings.home : [env.runtime.config.FIREPLACE_ID],
+    inputKeys: tileInputs.map(inputTileKey),
+    slots: settings.inputSlots,
+    isApp: (id) => id === env.runtime.config.FIREPLACE_ID || !ready || apps.some((app) => app.id === id),
+  });
   const showContinueWatching = onHome && settings.continueWatching && items.length > 0;
   const dockInputs =
     onHome &&
@@ -72,6 +76,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
     settings.homeAppLayout,
     settings.homeLayout,
     settings.inputsPlacement,
+    settings.inputSlots,
     settings.continueWatching,
     settings.continueWatchingCoverArt,
     settings.clockLayout,
@@ -79,7 +84,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   ]);
   const homeSections = {
     apps: {
-      visible: onHome && visibleHome.length + tileInputs.length > 0,
+      visible: onHome && visibleHome.length > 0,
       content: (
         <AppGrid
           key="apps"
@@ -115,7 +120,8 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
         <InputDock
           key="inputs"
           env={env}
-          inputs={inputs}
+          // Not rendered while tiles stand in, so only the tiles register under the input keys.
+          inputs={unifiedInputs ? [] : inputs}
           visible={onHome && !unifiedInputs}
           showHeading={settings.showInputsHeading}
         />
