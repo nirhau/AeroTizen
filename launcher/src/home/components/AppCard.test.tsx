@@ -92,8 +92,8 @@ test.each([
   [96, 96],
   [1080, 400],
   [400, 1080],
-])("%i × %i package icons keep the app name beneath them without requiring focus", (width, height) => {
-  const env = createCardEnvironment("", { artwork: [...sources, app.icon], appIcon: app.icon });
+])("%i × %i package icons in compact mode keep the app name beneath them without requiring focus", (width, height) => {
+  const env = createCardEnvironment("", { artwork: [...sources, app.icon], appIcon: app.icon }, { appIconStyle: "compact" });
   render(<AppCard env={env} app={app} active />);
   const card = screen.getByRole("button", { name: app.name });
   fireEvent.error(artwork(card)!);
@@ -117,7 +117,7 @@ test("large square package artwork fills the tile and keeps its accessible name"
   Object.defineProperties(image, { naturalWidth: { value: 1080 }, naturalHeight: { value: 1080 } });
   fireEvent.load(image);
 
-  expect(card.querySelector("[data-app-artwork-kind]")?.getAttribute("data-app-artwork-kind")).toBe("artwork");
+  expect(card.querySelector("[data-app-artwork-kind]")?.getAttribute("data-app-artwork-kind")).toBe("fit");
   expect(image.hidden).toBe(false);
   expect(fallback(card)?.hidden).toBe(true);
   expect(screen.getByRole("button", { name: app.name })).toBe(card);
@@ -140,6 +140,60 @@ test.each([
   expect(image.hidden).toBe(false);
   expect(fallback(card)?.hidden).toBe(true);
   expect(screen.getByRole("button", { name: app.name })).toBe(card);
+});
+
+test.each([
+  [512, 512, "640px", true],
+  [170, 170, "213px", true],
+  [117, 117, "146px", true],
+])("a %ix%i package icon is shown whole, enlarged to at most %s", (width, height, max, fillsTile) => {
+  const naturalWidth = vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(width);
+  const naturalHeight = vi.spyOn(HTMLImageElement.prototype, "naturalHeight", "get").mockReturnValue(height);
+  try {
+    const env = createCardEnvironment("", { artwork: [...sources, app.icon], appIcon: app.icon });
+    render(<AppCard env={env} app={app} active />);
+    const card = screen.getByRole("button", { name: app.name });
+    fireEvent.error(artwork(card)!);
+    fireEvent.error(artwork(card)!);
+    fireEvent.load(artwork(card)!);
+    const content = card.querySelector<HTMLElement>("[data-app-artwork-kind]");
+    expect(content?.getAttribute("data-app-artwork-kind")).toBe("fit");
+    expect(content?.style.getPropertyValue("--app-icon-max")).toBe(max);
+    expect(artwork(card)?.hidden).toBe(false);
+    expect(fallback(card)?.hidden).toBe(fillsTile);
+  } finally {
+    naturalWidth.mockRestore();
+    naturalHeight.mockRestore();
+  }
+});
+
+test.each([
+  ["compact", false],
+  ["fill", true],
+])("the %s app icon setting decides whether a 512x512 package icon fills the tile", (appIconStyle, fills) => {
+  const w = vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(512);
+  const h = vi.spyOn(HTMLImageElement.prototype, "naturalHeight", "get").mockReturnValue(512);
+  try {
+    const env = createCardEnvironment("", { artwork: [app.icon], appIcon: app.icon }, { appIconStyle } as never);
+    render(<AppCard env={env} app={app} active />);
+    const card = screen.getByRole("button", { name: app.name });
+    fireEvent.load(artwork(card)!);
+    expect(card.querySelector("[data-app-artwork-kind]")?.getAttribute("data-app-artwork-kind")).toBe(
+      fills ? "fit" : "icon",
+    );
+  } finally {
+    w.mockRestore();
+    h.mockRestore();
+  }
+});
+
+test("show app names adds the name over loaded artwork", () => {
+  const env = createCardEnvironment("", { artwork: sources }, { showAppNames: true });
+  render(<AppCard env={env} app={app} active />);
+  const card = screen.getByRole("button", { name: app.name });
+  expect(card.querySelector("[data-app-name]")).toBeNull();
+  fireEvent.load(artwork(card)!);
+  expect(card.querySelector("[data-app-name]")?.textContent).toBe(app.name);
 });
 
 test("the deadline recognises a completed primary image when its load event was missed", async () => {

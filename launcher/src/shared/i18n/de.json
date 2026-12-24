@@ -417,5 +417,11 @@
   "inputs.ipProbe.scanFailed": "Warte, bis die TV-Eingänge geladen sind, und versuche es dann erneut.",
   "inputs.ipProbe.storageFailed": "{{appName}} konnte den Eingang nicht speichern.",
   "inputs.ipProbe.unavailable": "Der TV-Hintergrunddienst hat nicht geantwortet.",
-  "continue.removeItem": "Aus „Weiterschauen“ entfernen"
+  "continue.removeItem": "Aus „Weiterschauen“ entfernen",
+  "appearance.appIcons": "App-Symbole",
+  "appearance.appIconsHint": "Große Symbole füllen die Kachel. Kleine Symbole zeigen ein kompaktes Symbol samt Namen.",
+  "appearance.iconsLarge": "Groß",
+  "appearance.iconsSmall": "Klein",
+  "appearance.appNames": "App-Namen anzeigen",
+  "appearance.appNamesHint": "Zeigt den App-Namen unten auf jeder Kachel, damit alle einheitlich aussehen."
 }

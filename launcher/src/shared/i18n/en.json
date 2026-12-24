@@ -417,5 +417,11 @@
   "inputs.ipProbe.scanFailed": "Wait for the TV inputs to load, then try again.",
   "inputs.ipProbe.storageFailed": "{{appName}} could not save the input.",
   "inputs.ipProbe.unavailable": "The TV background service did not respond.",
-  "continue.removeItem": "Remove from Continue Watching"
+  "continue.removeItem": "Remove from Continue Watching",
+  "appearance.appIcons": "App icons",
+  "appearance.appIconsHint": "Large icons fill the tile. Small icons show a compact icon with the name, as before.",
+  "appearance.iconsLarge": "Large",
+  "appearance.iconsSmall": "Small",
+  "appearance.appNames": "Show app names",
+  "appearance.appNamesHint": "Adds the app name at the bottom of every app tile, so tiles look consistent."
 }

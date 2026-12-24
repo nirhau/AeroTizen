@@ -417,5 +417,11 @@
   "inputs.ipProbe.scanFailed": "Aguarde as entradas da TV carregarem e tente novamente.",
   "inputs.ipProbe.storageFailed": "O {{appName}} não conseguiu salvar a entrada.",
   "inputs.ipProbe.unavailable": "O serviço em segundo plano da TV não respondeu.",
-  "continue.removeItem": "Remover de «Continuar assistindo»"
+  "continue.removeItem": "Remover de «Continuar assistindo»",
+  "appearance.appIcons": "Ícones de apps",
+  "appearance.appIconsHint": "Ícones grandes preenchem o bloco. Ícones pequenos mostram um ícone compacto com o nome.",
+  "appearance.iconsLarge": "Grandes",
+  "appearance.iconsSmall": "Pequenos",
+  "appearance.appNames": "Mostrar nomes dos apps",
+  "appearance.appNamesHint": "Adiciona o nome do app na parte inferior de cada bloco, para um visual uniforme."
 }

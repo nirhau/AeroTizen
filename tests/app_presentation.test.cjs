@@ -127,3 +127,16 @@ test("catalogue indexing accepts readonly inputs and preserves first alias and I
   assert.equal(catalog.artworkStoreId({ id: "second.app", name: "Shared" }), "456");
   assert.equal(catalog.artworkStoreId({ id: "side.app", name: "Shared" }), null);
 });
+
+test("a package icon may be enlarged by at most a quarter so it stays sharp", () => {
+  const { iconMaxPx } = loadTypeScript("launcher/src/shared/apps/appArtwork.ts");
+  for (const [w, h, expected] of [
+    [512, 512, 640],
+    [170, 170, 213],
+    [128, 96, 160],
+    [1920, 1080, 2400],
+    [400, 600, 750],
+  ]) {
+    assert.equal(iconMaxPx(w, h), expected, w + "x" + h);
+  }
+});

@@ -417,5 +417,11 @@
   "inputs.ipProbe.scanFailed": "Wart, bis d Fernseh-Iigäng glade sind, ond probiers denn nomou.",
   "inputs.ipProbe.storageFailed": "{{appName}} het de Iigang ned chöne speichere.",
   "inputs.ipProbe.unavailable": "De Fernseh-Hintergronddienscht het ned gantwortet.",
-  "continue.removeItem": "Us «Wiiterluege» näh"
+  "continue.removeItem": "Us «Wiiterluege» näh",
+  "appearance.appIcons": "App-Symbole",
+  "appearance.appIconsHint": "Grosse Symbole füllen die Kachel. Kleine Symbole zeigen ein kompaktes Symbol samt Namen.",
+  "appearance.iconsLarge": "Gross",
+  "appearance.iconsSmall": "Klein",
+  "appearance.appNames": "App-Namen anzeigen",
+  "appearance.appNamesHint": "Zeigt den App-Namen unten auf jeder Kachel, damit alle einheitlich aussehen."
 }

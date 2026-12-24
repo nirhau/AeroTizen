@@ -119,6 +119,8 @@ export const normalizeSettings = (
     continueWatchingCoverArt: boolean(data.continueWatchingCoverArt, defaults.continueWatchingCoverArt),
     showContinueWatchingHeading: boolean(data.showContinueWatchingHeading, defaults.showContinueWatchingHeading),
     showInputsHeading: boolean(data.showInputsHeading, defaults.showInputsHeading),
+    appIconStyle: choice(data.appIconStyle, ["fill", "compact"] as const, defaults.appIconStyle),
+    showAppNames: boolean(data.showAppNames, defaults.showAppNames),
     showLiveTv: boolean(data.showLiveTv, defaults.showLiveTv),
     hideDisconnectedHdmi: boolean(data.hideDisconnectedHdmi, defaults.hideDisconnectedHdmi),
     hdmiKeepVisible: dictionary<boolean>(data.hdmiKeepVisible, "boolean"),

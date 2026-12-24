@@ -23,6 +23,11 @@ const HOME_APP_LAYOUT_OPTIONS = [
   { value: "scroll", labelKey: "appearance.scroll" },
 ] as const;
 
+const APP_ICON_STYLE_OPTIONS = [
+  { value: "fill", labelKey: "appearance.iconsLarge" },
+  { value: "compact", labelKey: "appearance.iconsSmall" },
+] as const;
+
 export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) => {
   const { t } = useTranslation();
   const appArrangement = getHomeLayout(settings.homeLayout).appArrangement;
@@ -62,6 +67,23 @@ export const AppearanceSettings = ({ settings, actions }: SettingsSectionProps) 
           value={settings.homeAppLayout}
           options={HOME_APP_LAYOUT_OPTIONS}
           onSelect={actions.setHomeAppLayout}
+        />
+      </SettingsField>
+      <SettingsField title={t("appearance.appIcons")} description={t("appearance.appIconsHint")}>
+        <ChoiceGroup
+          id="app-icon-style"
+          label={t("appearance.appIcons")}
+          value={settings.appIconStyle}
+          options={APP_ICON_STYLE_OPTIONS}
+          onSelect={actions.setAppIconStyle}
+        />
+      </SettingsField>
+      <SettingsField title={t("appearance.appNames")} description={t("appearance.appNamesHint")}>
+        <SettingsToggle
+          focusKey="app-names"
+          label={t("appearance.appNames")}
+          checked={settings.showAppNames}
+          onChange={actions.setAppNamesVisible}
         />
       </SettingsField>
       <SettingsField title={t("appearance.performanceMode")} description={t("appearance.performanceHint")}>

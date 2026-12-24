@@ -1,10 +1,13 @@
 import { vi } from "vitest";
 
 import type { AppPresentation, InstalledApp } from "../../contracts/launcher";
+import type { SettingsSnapshot } from "../../contracts/preferences";
 import { createStore } from "../../shared/state/createStore";
 import type { HomeEnvironment, HomeState, Inventory } from "../types";
 
-export const createCardEnvironment = (selected = "", presentation: Partial<AppPresentation> = {}) => {
+export const createCardEnvironment = (selected = "", presentation: Partial<AppPresentation> = {},
+  settings: Partial<SettingsSnapshot> = {},
+) => {
   const state = createStore<HomeState>({
     active: true,
     appOffset: 0,
@@ -38,9 +41,10 @@ export const createCardEnvironment = (selected = "", presentation: Partial<AppPr
   // Isolated cards use only these Home controller fields.
   const environment: Pick<
     HomeEnvironment,
-    "state" | "nodes" | "activate" | "select" | "runtime" | "describe" | "inventory"
+    "state" | "settings" | "nodes" | "activate" | "select" | "runtime" | "describe" | "inventory"
   > = {
     state,
+    settings: { ...createStore({ appIconStyle: "fill", showAppNames: false, ...settings } as SettingsSnapshot), update: vi.fn() },
     inventory: createStore<Inventory>({ apps: [], inputs: [], items: [], ready: true }),
     nodes: new Map<string, HTMLElement>(),
     activate: vi.fn(),

@@ -77,10 +77,47 @@
   bottom: 0;
 }
 
+/* The whole icon, centred at its sharpest size (never enlarged past --app-icon-max) over the tile's own backdrop. */
+.fit .image {
+  position: static;
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  max-width: min(100%, var(--app-icon-max));
+  max-height: min(100%, var(--app-icon-max));
+}
+
 .icon {
   position: static;
   flex: 0 0 auto;
   width: var(--app-icon-size);
   height: var(--app-icon-size);
   margin-bottom: var(--app-icon-gap);
+}
+
+.name {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 18% 6% 5%;
+  overflow: hidden;
+  font-size: calc(var(--app-card-size, 300px) * 0.08);
+  font-weight: var(--app-label-weight, 500);
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+  background: linear-gradient(to top, rgb(0 0 0 / 65%), rgb(0 0 0 / 0%));
+}
+
+/* A light tile carries dark text instead. */
+[data-app-tone="light"] .name {
+  color: #14161c;
+  text-shadow: none;
+  background: linear-gradient(to top, rgb(255 255 255 / 55%), rgb(255 255 255 / 0%));
 }

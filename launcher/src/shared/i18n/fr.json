@@ -417,5 +417,11 @@
   "inputs.ipProbe.scanFailed": "Attendez le chargement des entrées du téléviseur, puis réessayez.",
   "inputs.ipProbe.storageFailed": "{{appName}} n’a pas pu enregistrer l’entrée.",
   "inputs.ipProbe.unavailable": "Le service en arrière-plan du téléviseur n’a pas répondu.",
-  "continue.removeItem": "Retirer de « Continuer à regarder »"
+  "continue.removeItem": "Retirer de « Continuer à regarder »",
+  "appearance.appIcons": "Icônes des applications",
+  "appearance.appIconsHint": "Les grandes icônes remplissent la vignette. Les petites icônes affichent une icône compacte avec le nom.",
+  "appearance.iconsLarge": "Grandes",
+  "appearance.iconsSmall": "Petites",
+  "appearance.appNames": "Afficher les noms des applications",
+  "appearance.appNamesHint": "Ajoute le nom de l'application en bas de chaque vignette pour un rendu uniforme."
 }

@@ -1,4 +1,9 @@
+import { useMemo } from "preact/hooks";
+
 import type { AppPresentation } from "../../../contracts/launcher";
+import { iconMaxPx } from "../../apps/appArtwork";
+import { iconBackdropStyle, readIconBackdrop } from "../../apps/iconBackdrop";
+import { iconBackdropCache } from "../../apps/iconBackdropCache";
 import type { useImageSequence } from "../../hooks/useImageSequence";
 import type { AppFallbackVariant } from "../AppFallback/AppFallback";
 import { AppFallback } from "../AppFallback/AppFallback";
@@ -14,10 +19,15 @@ export const AppArtworkContent = ({
   presentation,
   artwork,
   variant = "home",
+  fillIcons = false,
+  showName = false,
 }: {
   presentation: AppPresentation;
   artwork: ReturnType<typeof useImageSequence>;
   variant?: AppFallbackVariant;
+  // Only Home tiles opt in. Pickers keep compact icons so their names stay visible.
+  fillIcons?: boolean;
+  showName?: boolean;
 }) => {
   const { size } = artwork;
   const packageIcon = artwork.loaded && !!presentation.appIcon && artwork.src === presentation.appIcon;
@@ -25,13 +35,49 @@ export const AppArtworkContent = ({
   const banner =
     packageIcon &&
     large &&
+    (variant !== "home" || fillIcons) &&
     size.widthPx > size.heightPx &&
     size.widthPx <= Math.ceil(size.heightPx * MAX_BANNER_ASPECT_RATIO);
-  const compact = packageIcon && !banner && !(large && size.widthPx === size.heightPx);
+  const image = artwork.ref.current;
+  const width = image ? image.naturalWidth : 0;
+  const height = image ? image.naturalHeight : 0;
+  // A package icon is shown whole at its sharpest size, on a tile that continues its colours.
+  const fitted = fillIcons && !banner && packageIcon && width > 0 && height > 0;
+  const useSquare = variant !== "home" && !fillIcons && large && size.widthPx === size.heightPx;
+  const compact = packageIcon && !banner && !fitted && !useSquare;
+  const overlayName = showName && artwork.loaded && !compact;
+  const backdrop = useMemo(() => {
+    if (!fitted || !image || !artwork.src) {
+      return null;
+    }
+    let decision = iconBackdropCache.get(artwork.src, width, height);
+    if (decision === undefined) {
+      decision = readIconBackdrop(image);
+      if (decision !== undefined) {
+        iconBackdropCache.set(artwork.src, width, height, decision);
+      }
+    }
+    return decision ? iconBackdropStyle(decision) : null;
+  }, [fitted, image, artwork.src, width, height]);
+  let kind = "artwork";
+  if (compact) {
+    kind = "icon";
+  } else if (fitted) {
+    kind = "fit";
+  }
+  const style: Record<string, string> = {};
+  if (fitted) {
+    style["--app-icon-max"] = iconMaxPx(width, height) + "px";
+  }
+  if (backdrop) {
+    style.background = backdrop.background;
+  }
   return (
     <div
-      class={styles.content + " " + styles[variant] + (compact ? " " + styles.compact : "")}
-      data-app-artwork-kind={compact ? "icon" : "artwork"}
+      class={styles.content + " " + styles[variant] + (compact ? " " + styles.compact : "") + (fitted ? " " + styles.fit : "")}
+      data-app-artwork-kind={kind}
+      data-app-tone={backdrop ? backdrop.tone : undefined}
+      style={fitted ? style : undefined}
     >
       {banner && (
         <div data-app-artwork-backdrop>
@@ -56,6 +102,11 @@ export const AppArtworkContent = ({
           onLoad={artwork.onLoad}
           onError={artwork.onError}
         />
+      ) : null}
+      {overlayName ? (
+        <div class={styles.name} data-app-name>
+          {presentation.title}
+        </div>
       ) : null}
       <AppFallback title={presentation.title} hidden={artwork.loaded && !compact} variant={variant} compact={compact} />
     </div>

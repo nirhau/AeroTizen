@@ -417,5 +417,11 @@
   "inputs.ipProbe.scanFailed": "Дождитесь загрузки входов телевизора и повторите попытку.",
   "inputs.ipProbe.storageFailed": "{{appName}} не удалось сохранить вход.",
   "inputs.ipProbe.unavailable": "Фоновая служба телевизора не ответила.",
-  "continue.removeItem": "Убрать из «Продолжить просмотр»"
+  "continue.removeItem": "Убрать из «Продолжить просмотр»",
+  "appearance.appIcons": "Значки приложений",
+  "appearance.appIconsHint": "Большие значки заполняют плитку. Маленькие показывают компактный значок с названием.",
+  "appearance.iconsLarge": "Большие",
+  "appearance.iconsSmall": "Маленькие",
+  "appearance.appNames": "Показывать названия приложений",
+  "appearance.appNamesHint": "Добавляет название приложения внизу каждой плитки для единообразия."
 }

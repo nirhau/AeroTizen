@@ -18,20 +18,39 @@ interface ControlProps {
 interface Props {
   active?: boolean;
   children?: ComponentChildren;
+  fillIcons?: boolean;
   presentation?: AppPresentation;
   renderControl(props: ControlProps): VNode;
   selected?: boolean;
+  showName?: boolean;
   variant: AppCardVariant;
 }
 
 const NO_ARTWORK: readonly string[] = [];
 
 // Screens supply focus and activation. The card owns its appearance and artwork lifetime.
-export const AppCard = ({ active = false, children, presentation, renderControl, selected, variant }: Props) => {
+export const AppCard = ({
+  active = false,
+  children,
+  fillIcons,
+  showName,
+  presentation,
+  renderControl,
+  selected,
+  variant,
+}: Props) => {
   const artwork = useImageSequence(presentation?.artwork || NO_ARTWORK, active);
   const content = (
     <>
-      {presentation ? <AppArtworkContent presentation={presentation} artwork={artwork} variant={variant} /> : null}
+      {presentation ? (
+        <AppArtworkContent
+          presentation={presentation}
+          artwork={artwork}
+          variant={variant}
+          fillIcons={fillIcons}
+          showName={showName}
+        />
+      ) : null}
       {children}
       {selected ? <SelectionIndicator /> : null}
     </>

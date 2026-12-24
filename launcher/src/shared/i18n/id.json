@@ -417,5 +417,11 @@
   "inputs.ipProbe.scanFailed": "Tunggu input TV selesai dimuat, lalu coba lagi.",
   "inputs.ipProbe.storageFailed": "{{appName}} tidak dapat menyimpan input.",
   "inputs.ipProbe.unavailable": "Layanan latar belakang TV tidak merespons.",
-  "continue.removeItem": "Hapus dari Lanjutkan Menonton"
+  "continue.removeItem": "Hapus dari Lanjutkan Menonton",
+  "appearance.appIcons": "App icons",
+  "appearance.appIconsHint": "Large icons fill the tile. Small icons show a compact icon with the name, as before.",
+  "appearance.iconsLarge": "Large",
+  "appearance.iconsSmall": "Small",
+  "appearance.appNames": "Show app names",
+  "appearance.appNamesHint": "Adds the app name at the bottom of every app tile, so tiles look consistent."
 }

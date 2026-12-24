@@ -10,6 +10,12 @@ const ICON_CANDIDATES = [
   { directory: "FirstScreen", sizePx: 250 },
 ] as const;
 
+// An icon is shown whole at the largest size that stays sharp: it may be enlarged by at most this factor,
+// and is never cropped. The tile around it continues the icon's own colours (see iconBackdrop.ts).
+export const MAX_ICON_UPSCALE = 1.25;
+
+export const iconMaxPx = (width: number, height: number) => Math.round(Math.max(width, height) * MAX_ICON_UPSCALE);
+
 export interface ArtworkEnvironment {
   readonly tv: boolean;
 }

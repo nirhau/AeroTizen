@@ -417,5 +417,11 @@
   "inputs.ipProbe.scanFailed": "המתינו עד שמקורות הטלוויזיה ייטענו ונסו שוב.",
   "inputs.ipProbe.storageFailed": "{{appName}} לא הצליח לשמור את המקור.",
   "inputs.ipProbe.unavailable": "שירות הרקע של הטלוויזיה לא הגיב.",
-  "continue.removeItem": "הסר מהמשך צפייה"
+  "continue.removeItem": "הסר מהמשך צפייה",
+  "appearance.appIcons": "אייקוני אפליקציות",
+  "appearance.appIconsHint": "אייקונים גדולים ממלאים את האריח. אייקונים קטנים מציגים אייקון מוקטן עם השם, כמו קודם.",
+  "appearance.iconsLarge": "גדולים",
+  "appearance.iconsSmall": "קטנים",
+  "appearance.appNames": "הצגת שמות אפליקציות",
+  "appearance.appNamesHint": "מוסיף את שם האפליקציה בתחתית כל אריח, למראה אחיד."
 }

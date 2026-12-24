@@ -37,6 +37,8 @@ export const DEFAULT_SETTINGS: SettingsDefaults = {
   showContinueWatchingHeading: true,
   showInputsHeading: true,
   showLiveTv: true,
+  appIconStyle: "fill",
+  showAppNames: false,
   hideDisconnectedHdmi: false,
   hdmiKeepVisible: {},
   inputNames: {},

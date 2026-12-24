@@ -417,5 +417,11 @@
   "inputs.ipProbe.scanFailed": "Hãy đợi TV tải xong các nguồn vào rồi thử lại.",
   "inputs.ipProbe.storageFailed": "{{appName}} không lưu được nguồn vào.",
   "inputs.ipProbe.unavailable": "Dịch vụ nền của TV không phản hồi.",
-  "continue.removeItem": "Xóa khỏi mục Tiếp tục xem"
+  "continue.removeItem": "Xóa khỏi mục Tiếp tục xem",
+  "appearance.appIcons": "App icons",
+  "appearance.appIconsHint": "Large icons fill the tile. Small icons show a compact icon with the name, as before.",
+  "appearance.iconsLarge": "Large",
+  "appearance.iconsSmall": "Small",
+  "appearance.appNames": "Show app names",
+  "appearance.appNamesHint": "Adds the app name at the bottom of every app tile, so tiles look consistent."
 }

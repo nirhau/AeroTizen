@@ -417,5 +417,11 @@
   "inputs.ipProbe.scanFailed": "انتظر حتى يتم تحميل إدخالات التلفاز، ثم أعد المحاولة.",
   "inputs.ipProbe.storageFailed": "تعذّر على {{appName}} حفظ الإدخال.",
   "inputs.ipProbe.unavailable": "لم تستجب خدمة التلفاز التي تعمل في الخلفية.",
-  "continue.removeItem": "إزالة من متابعة المشاهدة"
+  "continue.removeItem": "إزالة من متابعة المشاهدة",
+  "appearance.appIcons": "أيقونات التطبيقات",
+  "appearance.appIconsHint": "الأيقونات الكبيرة تملأ البلاطة. الأيقونات الصغيرة تعرض أيقونة مدمجة مع الاسم.",
+  "appearance.iconsLarge": "كبيرة",
+  "appearance.iconsSmall": "صغيرة",
+  "appearance.appNames": "إظهار أسماء التطبيقات",
+  "appearance.appNamesHint": "يضيف اسم التطبيق أسفل كل بلاطة ليبدو الشكل موحداً."
 }
