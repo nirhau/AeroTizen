@@ -221,7 +221,7 @@ const previewModules: Plugin = {
 
 export default defineConfig(({ command, mode }) => {
   const output = path.join(root, "dist", outputNames[mode] ?? "launcher");
-  const preview = command === "serve" || mode === "demo";
+  const preview = (command === "serve" && mode !== "test") || mode === "demo";
   return {
     root: source,
     base: "./",
