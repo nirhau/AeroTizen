@@ -10,12 +10,17 @@ import { build } from "vite";
 import { markDevBuild } from "./dev-build-badge.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const { values } = parseArgs({ options: { dev: { type: "boolean" }, demo: { type: "boolean" } } });
-if (values.dev && values.demo) throw new Error("Choose either --dev or --demo.");
+const { values } = parseArgs({
+  options: { dev: { type: "boolean" }, demo: { type: "boolean" }, local: { type: "boolean" } },
+});
+if ([values.dev, values.demo, values.local].filter(Boolean).length > 1)
+  throw new Error("Choose only one of --dev, --demo or --local.");
 const tvName = values.dev ? "launcher-dev" : "launcher";
 const tvMode = values.dev ? "tv-dev" : "production";
-const name = values.demo ? "demo" : tvName;
-const mode = values.demo ? "demo" : tvMode;
+const demoName = values.demo ? "demo" : tvName;
+const name = values.local ? "launcher-local" : demoName;
+const demoMode = values.demo ? "demo" : tvMode;
+const mode = values.local ? "local-integration" : demoMode;
 const output = path.join(root, "dist", name);
 
 async function verifyScripts(directory) {

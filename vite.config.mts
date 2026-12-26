@@ -14,7 +14,11 @@ import launcherBrowser from "./launcher-browser.json" with { type: "json" };
 
 const root = fileURLToPath(new URL("./", import.meta.url));
 const source = path.join(root, "launcher");
-const outputNames: Readonly<Record<string, string>> = { demo: "demo", "tv-dev": "launcher-dev" };
+const outputNames: Readonly<Record<string, string>> = {
+  demo: "demo",
+  "tv-dev": "launcher-dev",
+  "local-integration": "launcher-local",
+};
 const TV_CHROMIUM_MAJOR = launcherBrowser.chromiumMajor;
 const TV_BROWSER_TARGET = "chrome" + TV_CHROMIUM_MAJOR;
 const TV_LOGICAL_MARGIN = /^-webkit-margin-(start|end)$/;
@@ -41,17 +45,20 @@ const DEVELOPMENT_SCRIPTS: Readonly<Record<string, { entry: string; globalName?:
 const compileRuntimeScript = async ({
   entry,
   service = false,
+  localIntegration = false,
   globalName = "AeroTizenDiagnostics",
 }: {
   entry: string;
   globalName?: string;
   service?: boolean;
+  localIntegration?: boolean;
 }) => {
   const result = await build({
     configFile: false,
     root,
     publicDir: false,
     logLevel: "silent",
+    mode: localIntegration ? "local-integration" : "production",
     build: {
       write: false,
       target: [TV_BROWSER_TARGET, "es2018"],
@@ -91,7 +98,15 @@ const compileRuntimeScript = async ({
 };
 
 // Copy the explicit production page and runtime assets; source views are bundled separately.
-const widgetAssets = ({ output, demo }: { output: string; demo: boolean }): Plugin => ({
+const widgetAssets = ({
+  output,
+  demo,
+  localIntegration,
+}: {
+  output: string;
+  demo: boolean;
+  localIntegration: boolean;
+}): Plugin => ({
   name: "aerotizen-widget-assets",
   apply: "build",
   async buildStart() {
@@ -111,7 +126,7 @@ const widgetAssets = ({ output, demo }: { output: string; demo: boolean }): Plug
     );
     await writeFile(
       path.join(output, "js/launcher-handover.js"),
-      await compileRuntimeScript({ entry: HANDOVER_ENTRY }),
+      await compileRuntimeScript({ entry: HANDOVER_ENTRY, localIntegration }),
     );
     await mkdir(path.join(output, "service"), { recursive: true });
     for (const [filename, entry] of Object.entries(SERVICE_ENTRIES)) {
@@ -243,7 +258,7 @@ export default defineConfig(({ command, mode }) => {
         // The legacy runtime loads as classic scripts and cannot accept Prefresh imports.
         exclude: [/node_modules/, /\/launcher\/js\//],
       }),
-      widgetAssets({ output, demo: mode === "demo" }),
+      widgetAssets({ output, demo: mode === "demo", localIntegration: mode === "local-integration" }),
       developmentEntry,
     ],
     server: { host: "0.0.0.0", port: 8019, strictPort: true },

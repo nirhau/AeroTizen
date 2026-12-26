@@ -7,6 +7,7 @@
     "format": "prettier --write \"launcher/**/*.{js,ts,tsx,css,html,json}\" \"tests/**/*.{js,cjs,html,md}\" \"*.{js,cjs,mjs,mts,json}\" \"tools/*.{mjs,cjs}\" .github/workflows/ci.yml .github/workflows/demo.yml CONTRIBUTING.md launcher/AGENTS.md",
     "format:check": "prettier --check \"launcher/**/*.{js,ts,tsx,css,html,json}\" \"tests/**/*.{js,cjs,html,md}\" \"*.{js,cjs,mjs,mts,json}\" \"tools/*.{mjs,cjs}\" .github/workflows/ci.yml .github/workflows/demo.yml CONTRIBUTING.md launcher/AGENTS.md",
     "build": "npm run typecheck && node tools/build-launcher.mjs",
+    "build:local": "npm run build -- --local",
     "build:dev": "npm run build -- --dev",
     "build:demo": "npm run build -- --demo",
     "dev": "vite",

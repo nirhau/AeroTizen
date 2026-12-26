@@ -48,3 +48,26 @@ test("a release check keeps the updater busy until the current install ends", as
     localStorage.removeItem(cacheKey);
   }
 });
+
+test("a local integration version cannot read or install official releases, even with a cached update", async () => {
+  const request = vi.fn();
+  const install = vi.fn(() => Promise.resolve("restarting" as const));
+  vi.stubGlobal("XMLHttpRequest", request);
+  localStorage.setItem("aerotizen.launcherUpdate.check", JSON.stringify({ latest: "99.0.0" }));
+  const updates = createLauncherUpdates("3.9.0 (local integration; official updates disabled)", {
+    failedVersion: null,
+    install,
+  });
+  try {
+    await updates.check();
+    updates.checkNow();
+    updates.install();
+    expect(request).not.toHaveBeenCalled();
+    expect(install).not.toHaveBeenCalled();
+    expect(updates.getSnapshot().latestVersion).toBeNull();
+  } finally {
+    updates.dispose();
+    vi.unstubAllGlobals();
+    localStorage.removeItem("aerotizen.launcherUpdate.check");
+  }
+});

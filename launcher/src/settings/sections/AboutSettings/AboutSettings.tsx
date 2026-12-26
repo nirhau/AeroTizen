@@ -7,6 +7,7 @@ import { useStore } from "../../../shared/hooks/useStore";
 import type { MessageKey } from "../../../shared/i18n/catalogues";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
+import { isVersion } from "../../../shared/versions";
 import { ChoiceOption } from "../../components/ChoiceOption/ChoiceOption";
 import { ControlGroup } from "../../components/ControlGroup/ControlGroup";
 import { SettingsHint } from "../../components/SettingsHint/SettingsHint";
@@ -64,24 +65,26 @@ export const AboutSettings = ({ active }: { active: boolean }) => {
           <Wordmark class={styles.wordmark} />
           <p class={styles.version}>{t("settings.about.installedVersion", { version: installedVersion })}</p>
         </div>
-        <div class={styles.check} data-settings-field-controls>
-          <ChoiceOption
-            id="about:check-updates"
-            fill
-            inline
-            busy={check === "checking"}
-            disabled={check === "checking"}
-            onSelect={updates.checkNow}
-          >
-            <span class={styles.actionLabel}>
-              <Icon icon={RefreshCw} class={styles.actionIcon} />
-              {t("settings.about.checkForUpdates")}
-            </span>
-          </ChoiceOption>
-          <SettingsHint class={styles.checkStatus} role="status" data-update-check={check} hidden={!checkMessage}>
-            {checkMessage && t(checkMessage)}
-          </SettingsHint>
-        </div>
+        {isVersion(installedVersion) && (
+          <div class={styles.check} data-settings-field-controls>
+            <ChoiceOption
+              id="about:check-updates"
+              fill
+              inline
+              busy={check === "checking"}
+              disabled={check === "checking"}
+              onSelect={updates.checkNow}
+            >
+              <span class={styles.actionLabel}>
+                <Icon icon={RefreshCw} class={styles.actionIcon} />
+                {t("settings.about.checkForUpdates")}
+              </span>
+            </ChoiceOption>
+            <SettingsHint class={styles.checkStatus} role="status" data-update-check={check} hidden={!checkMessage}>
+              {checkMessage && t(checkMessage)}
+            </SettingsHint>
+          </div>
+        )}
       </header>
       {latestVersion && (
         <div class={styles.update} data-launcher-update>

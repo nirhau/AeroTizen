@@ -8,4 +8,6 @@ declare global {
 }
 
 // This classic bundle is the first script in the page.
-window.AeroHandover = openStoredLauncher(window);
+if (import.meta.env.MODE !== "local-integration") {
+  window.AeroHandover = openStoredLauncher(window);
+}

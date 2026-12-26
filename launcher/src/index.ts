@@ -324,7 +324,10 @@ const dispose = () => {
   backgrounds.dispose();
 };
 
-const launcherVersion = version.trim();
+const localIntegration = import.meta.env.MODE === "local-integration";
+const launcherVersion = localIntegration
+  ? version.trim() + " (local integration; official updates disabled)"
+  : version.trim();
 const createInstaller = () => {
   try {
     const platform = createLauncherInstallPlatform(window, releaseKey);
@@ -345,7 +348,11 @@ try {
       home: (...args) => mountHome(...args, backgrounds.setCinemaBackdropVisible),
       settings: mountSettings,
     },
-    createLauncherUpdates(launcherVersion, createInstaller(), readTizenVersion(runtime.tizen)),
+    createLauncherUpdates(
+      launcherVersion,
+      localIntegration ? null : createInstaller(),
+      readTizenVersion(runtime.tizen),
+    ),
     settings,
   );
   disposeApp = app.dispose;
@@ -359,7 +366,9 @@ try {
   unbindKeys = bindLauncherKeys(document, runtime.config.KEY, inputScopes);
   const stopBoot = hotData?.stopBoot ?? startLauncherBoot(window, runtime, window.AeroStartup);
   window.AeroHandover?.confirmStart();
-  showFinishedUpdate();
+  if (!localIntegration) {
+    showFinishedUpdate();
+  }
   if (import.meta.hot && hotData) {
     if (hotData.backgrounds) {
       runtime.applyBackground();

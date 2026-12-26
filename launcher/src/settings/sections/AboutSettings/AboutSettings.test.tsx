@@ -93,3 +93,16 @@ test("About says when the available update didn't start on this TV", () => {
   setup(createInstaller(Promise.resolve("restarting"), "3.9.0"));
   expect(screen.getByText(/went back to an earlier version/)).toBeTruthy();
 });
+
+test("local integration advertises disabled updates without an official update action", () => {
+  environment.current = {
+    drawer: createStore<SettingsDrawerState>({ category: "about", expanded: true }),
+    navigation: createNavigation(() => undefined),
+    updates: createLauncherUpdates("3.9.0 (local integration; official updates disabled)"),
+  };
+  renderWithEnglish(<AboutSettings active />);
+  expect(screen.getByText(/local integration; official updates disabled/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Check for updates" })).toBeNull();
+  expect(updateButton()).toBeNull();
+  expect(screen.queryByText(COMMAND)).toBeNull();
+});
