@@ -32,8 +32,8 @@ pretended. No TV signing or installation was attempted.
 ## Verification
 
 - `npm run build` and `npm run build:local`: succeeded, ES2018 shipped scripts verified.
-- Node suite: 740 passed, one skipped; full components: 287 passed before the two additional
-  local-update guard tests; both new tests passed in the targeted 10-test run.
+- Node suite: 740 passed, one skipped; full component suite with local guard: 289 passed.
+- Packaged service: 78/78 Watcher integration tests passed, plus 14 Node test cases passed and one skipped.
 - Lint: passed after replay fixes and scoped lint passed for guard changes.
 - Browser: final targeted **14/14** passed in a clean isolated headless Chrome browser,
   using localhost and mocked TV APIs: Hebrew HDMI spacing, HDMI viewer launch,
