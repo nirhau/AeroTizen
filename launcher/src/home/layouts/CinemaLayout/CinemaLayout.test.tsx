@@ -11,9 +11,10 @@ vi.mock("../../components/HomeGreeting/HomeGreeting", () => ({ HomeGreeting: () 
 
 const { Sections } = cinemaLayout;
 
-const renderSections = (visible: { continueWatching: boolean }) => {
+const renderSections = (visible: { continueWatching: boolean; nowPlaying?: boolean }) => {
   const section = (name: string, shown = true) => ({ visible: shown, content: <section data-section={name} /> });
   const sections: HomeLayoutSectionsProps["sections"] = {
+    nowPlaying: section("nowPlaying", visible.nowPlaying === true),
     apps: section("apps"),
     continueWatching: section("continueWatching", visible.continueWatching),
     inputs: section("inputs"),
@@ -39,4 +40,11 @@ test("shows only the home screen when Continue Watching is hidden", () => {
   const { screen, sectionsOf } = renderSections({ continueWatching: false });
   expect(screen("programmes")).toBeNull();
   expect(sectionsOf("home")).toEqual(["apps", "inputs"]);
+});
+
+test("the live inputs share the home screen with the greeting", () => {
+  const { greeting, sectionsOf } = renderSections({ continueWatching: true, nowPlaying: true });
+  expect(sectionsOf("programmes")).toEqual(["continueWatching"]);
+  expect(sectionsOf("home")).toEqual(["nowPlaying", "apps", "inputs"]);
+  expect(greeting?.parentElement?.querySelector("[data-section=nowPlaying]")).toBeTruthy();
 });

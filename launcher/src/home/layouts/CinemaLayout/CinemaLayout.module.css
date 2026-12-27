@@ -31,3 +31,29 @@
 .rail {
   padding-bottom: 24px;
 }
+
+/* The greeting, with the live inputs beside it. */
+.welcome {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+
+  > [data-home-section="nowPlaying"] {
+    flex: 0 0 auto;
+    margin: 0 0 24px;
+  }
+
+  > [data-position="start"] {
+    order: -1;
+    -webkit-margin-end: var(--cinema-rail-gap);
+  }
+}
+
+/* Weighs as much as the greeting, so a centred picture is in the middle of the screen. */
+.balance {
+  flex: 0 0 0;
+
+  [data-position="center"] + & {
+    flex: 1 1 0;
+  }
+}

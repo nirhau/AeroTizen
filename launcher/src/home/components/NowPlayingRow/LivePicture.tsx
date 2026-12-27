@@ -2,14 +2,15 @@ import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
 
 import type { InputSource } from "../../../contracts/launcher";
 import type { PreviewRect, PreviewTarget } from "../../../contracts/nowPlaying";
+import { getHomeLayout } from "../../../shared/homeLayout";
 import { useStoreSelector } from "../../../shared/hooks/useStore";
 import { getFeaturedInputs } from "../../../shared/inputs/featuredInput";
 import { sourceKey } from "../../../shared/inputs/inputSources";
 import { inputTileKey } from "../../state/homeTiles";
-import { getCornerRect } from "../../state/livePicture";
+import { BOTTOM_CORNER_TOP_PX, CORNER_MARGIN_PX, getCornerRect } from "../../state/livePicture";
 import type { HomeEnvironment } from "../../types";
 
-// The rows fade out over this much of the bottom of the viewport.
+// The rows fade out over this much of the bottom of the viewport, except on a layout with screens.
 const BOTTOM_FADE_PX = 80;
 const FOCUS_CLEARANCE_PX = 16;
 const EDGE_INSET_PX = 2;
@@ -31,7 +32,7 @@ const isClear = ({ left, top, width, height }: PreviewRect, isFree: (element: El
     }),
   );
 
-const getTileRect = (screen: Element, viewport: HTMLElement): PreviewRect | null => {
+const getTileRect = (screen: Element, viewport: HTMLElement, fade: number): PreviewRect | null => {
   const rect = screen.getBoundingClientRect();
   const bounds = viewport.getBoundingClientRect();
   const whole =
@@ -39,7 +40,7 @@ const getTileRect = (screen: Element, viewport: HTMLElement): PreviewRect | null
     rect.left >= bounds.left &&
     rect.right <= bounds.right &&
     rect.top >= bounds.top &&
-    rect.bottom <= bounds.bottom - BOTTOM_FADE_PX;
+    rect.bottom <= bounds.bottom - fade;
   const place = {
     left: Math.round(rect.left),
     top: Math.round(rect.top),
@@ -61,12 +62,17 @@ const isAwayFrom = (place: PreviewRect, node: HTMLElement | undefined) => {
 };
 
 const getHomeCorner = (env: HomeEnvironment, side: "start" | "end", rtl: boolean) => {
-  const focused = env.nodes.get(env.state.getSnapshot().selected);
+  const { page, selected } = env.state.getSnapshot();
+  const focused = env.nodes.get(selected);
+  // A layout with screens keeps its rails at the bottom and the space above them free.
+  const above = page === "home" && getHomeLayout(env.settings.getSnapshot().homeLayout).screens;
+  const viewportTop = env.viewport.current?.getBoundingClientRect().top ?? 0;
+  const top = above ? Math.round(viewportTop) + CORNER_MARGIN_PX : BOTTOM_CORNER_TOP_PX;
   const isFree = (element: Element) => !!element.closest("[data-home]") && !element.closest(PANEL_SELECTOR);
   // The other corner serves while the chosen one would cover the tile in focus.
   return (
     [side, side === "start" ? ("end" as const) : ("start" as const)]
-      .map((corner) => getCornerRect(corner, rtl))
+      .map((corner) => getCornerRect(corner, rtl, top))
       .find((place) => isAwayFrom(place, focused) && isClear(place, isFree)) ?? null
   );
 };
@@ -86,12 +92,13 @@ const getPlace = (env: HomeEnvironment, source: InputSource): PreviewRect | null
   }
   const screen = env.nodes.get(inputTileKey(source))?.querySelector("[data-live-screen]");
   const viewport = env.viewport.current;
+  const { homeLayout, livePreviewCorner } = env.settings.getSnapshot();
+  const fade = getHomeLayout(homeLayout).screens ? 0 : BOTTOM_FADE_PX;
   // The scroll is known before it starts moving the tile, so the picture never trails over other rows.
   const tile =
     !inSettings && home.page === "home" && home.scroll === 0 && screen && viewport
-      ? getTileRect(screen, viewport)
+      ? getTileRect(screen, viewport, fade)
       : null;
-  const { livePreviewCorner } = env.settings.getSnapshot();
   if (tile || livePreviewCorner === "none") {
     return tile;
   }

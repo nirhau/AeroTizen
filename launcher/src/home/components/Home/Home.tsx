@@ -94,6 +94,10 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
     settings.aeroClockStyle,
   ]);
   const homeSections = {
+    nowPlaying: {
+      visible: onHome && featured.length > 0,
+      content: <NowPlayingRow key="nowPlaying" env={env} settings={settings} sources={onHome ? featured : []} />,
+    },
     apps: {
       visible: onHome && visibleHome.length > 0,
       content: (
@@ -175,7 +179,6 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
               style={scrollMode === "offset" ? { transform: `translate3d(0, ${-scroll}px, 0)` } : undefined}
             >
               <div class={styles.page} data-home-page data-page={page} data-docked={dockInputs ? "true" : "false"}>
-                {onHome && featured.length > 0 && <NowPlayingRow env={env} settings={settings} sources={featured} />}
                 <Sections definition={definition} env={env} sections={homeSections} />
                 <AppGrid
                   env={env}

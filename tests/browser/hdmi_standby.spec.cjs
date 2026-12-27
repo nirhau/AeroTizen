@@ -259,3 +259,13 @@ test("with a tile for each input, the picture and the TV's input follow the focu
   await expect(tiles.nth(1)).toHaveAttribute("title", /Now Playing/);
   await expectPictureIn(1);
 });
+
+test("Cinema shows the picture beside its greeting while the apps are in focus", async ({ page }) => {
+  await mockTwoInputs(page, { homeLayout: "cinema" });
+  await expect(page.locator('#grid > [data-id="demo0"]')).toBeFocused();
+  await expect(page.locator("[data-home-greeting]")).toBeInViewport();
+  await expect(async () => {
+    const box = await page.locator("[data-live-screen]").boundingBox();
+    expect((await readTv(page)).picture).toEqual([box.x, box.y, box.width, box.height].map(Math.round));
+  }).toPass({ timeout: 5000 });
+});

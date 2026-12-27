@@ -229,15 +229,13 @@ export const createHomeController = (
     }
     const { items } = inventory.getSnapshot();
     const featured = featuredKeys();
-    if (featured.length) {
-      allRows.push(featured);
-    }
     const listed = listedInputKeys();
     const continueRows =
       preferences.continueWatching && items.length ? [items.map((item) => "continue:" + item.key)] : [];
     const inputRows = listed.length && !unifiedInputs() ? [listed] : [];
     const layout = getHomeLayout(preferences.homeLayout);
-    const sectionRows = { apps: appRows, continueWatching: continueRows, inputs: inputRows };
+    const liveRows = featured.length ? [featured] : [];
+    const sectionRows = { nowPlaying: liveRows, apps: appRows, continueWatching: continueRows, inputs: inputRows };
     for (const section of [...layout.main, ...layout.belowFold]) {
       allRows.push(...sectionRows[section]);
     }

@@ -1,6 +1,6 @@
 import type { MessageKey } from "./i18n/catalogues";
 
-export type HomeSection = "apps" | "continueWatching" | "inputs";
+export type HomeSection = "nowPlaying" | "apps" | "continueWatching" | "inputs";
 export type HomeAppArrangement = "grid" | "scroll";
 
 export interface HomeLayoutDefinition {
@@ -21,14 +21,14 @@ const homeLayouts = {
     belowFold: [],
     dockInputsWhenSpaceAllows: true,
     labelKey: "appearance.standardLayout",
-    main: ["apps", "continueWatching", "inputs"],
+    main: ["nowPlaying", "apps", "continueWatching", "inputs"],
     screens: false,
     scroll: "offset",
   },
   cinema: {
     appArrangement: "scroll",
     backdropLookup: true,
-    belowFold: ["apps", "inputs"],
+    belowFold: ["nowPlaying", "apps", "inputs"],
     dockInputsWhenSpaceAllows: false,
     labelKey: "appearance.cinemaLayout",
     main: ["continueWatching"],
