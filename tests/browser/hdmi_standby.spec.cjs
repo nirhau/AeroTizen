@@ -175,3 +175,87 @@ test("unplug clears ACTIVE and a stale visible tile cannot open a black input", 
   await expect(page.locator("#editor")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+// A TV with two devices, which reports the input that was last selected.
+async function mockTwoInputs(page, settings) {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.route("https://**/*", (route) => route.fulfill({ body: "{}" }));
+  await page.route("http://127.0.0.1:47790/**", (route) =>
+    route.fulfill({ json: watcherStatus(route.request().url()) }),
+  );
+  await page.addInitScript((settings) => {
+    localStorage.setItem(
+      "aerotizen.settings.v1",
+      JSON.stringify({ background: "black", showWeather: false, home: ["demo0"], ...settings }),
+    );
+    const ports = [1, 2].map((number) => ({ type: "HDMI", number }));
+    const tv = (window.tvTest = { source: 1, picture: null });
+    window.tizen = {
+      systeminfo: {
+        getPropertyValue: (name, done, fail) =>
+          name === "VIDEOSOURCE" ? done({ connected: ports, disconnected: [] }) : fail?.(),
+      },
+      tvwindow: {
+        getSource: () => ports[tv.source - 1],
+        setSource(source, done) {
+          tv.source = source.number;
+          done();
+        },
+        show(done, failed, rectangle) {
+          tv.picture = rectangle.map((value) => parseInt(value, 10));
+          done();
+        },
+        hide(done) {
+          tv.picture = null;
+          done?.();
+        },
+      },
+    };
+  }, settings);
+  await page.goto("/");
+}
+const readTv = (page) => page.evaluate(() => window.tvTest);
+const CORNER = [1560, 860, 320, 180];
+
+test("the picture moves beside Settings and returns to its tile, or follows its settings", async ({ page }) => {
+  await mockTwoInputs(page, { livePreviewSize: "large", homeCardColumns: 5 });
+  const tile = page.locator("[data-live-screen]");
+  await expect(tile).toHaveCount(1);
+  await expect.poll(async () => (await readTv(page)).picture?.slice(2)).toEqual([640, 360]);
+  await page.locator("#gear").click();
+  await expect(page.locator("#editor")).toBeVisible();
+  await expect.poll(async () => (await readTv(page)).picture).toEqual(CORNER);
+  await page.evaluate(() => AeroTizen.settings.update({ livePreviewCorner: "none" }));
+  await expect.poll(async () => (await readTv(page)).picture).toBeNull();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#editor")).toBeHidden();
+  await expect.poll(async () => (await readTv(page)).picture?.slice(2)).toEqual([640, 360]);
+  await page.evaluate(() => AeroTizen.settings.update({ livePreview: "off" }));
+  await expect(tile).toHaveCount(0);
+  await expect(page.locator("[data-input-card]")).toHaveCount(2);
+  await expect.poll(async () => (await readTv(page)).picture).toBeNull();
+});
+
+test("with a tile for each input, the picture and the TV's input follow the focus", async ({ page }) => {
+  await mockTwoInputs(page, { livePreview: "each" });
+  const tiles = page.locator("[data-now-playing]");
+  await expect(tiles).toHaveCount(2);
+  await expect(page.locator("[data-input-card]")).toHaveCount(0);
+  const expectPictureIn = (index) =>
+    expect(async () => {
+      const box = await tiles.nth(index).locator("[data-live-screen]").boundingBox();
+      expect((await readTv(page)).picture?.[0]).toBe(Math.round(box.x));
+    }).toPass({ timeout: 5000 });
+  await expectPictureIn(0);
+  await page.keyboard.press("ArrowUp");
+  await expect(tiles.nth(0)).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(tiles.nth(1)).toBeFocused();
+  await expectPictureIn(1);
+  expect((await readTv(page)).source).toBe(2);
+  // Leaving the row keeps the picture where it is.
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator('#grid > [data-id="demo0"]')).toBeFocused();
+  await expect(tiles.nth(1)).toHaveAttribute("title", /Now Playing/);
+  await expectPictureIn(1);
+});

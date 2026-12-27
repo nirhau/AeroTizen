@@ -34,6 +34,9 @@ const numericToken = (date: Date, token: string) => {
   return token.length === 2 ? pad(date.getFullYear() % 100) : String(date.getFullYear());
 };
 
+// Day first with slashes, whatever the TV or the language uses.
+const slashDate = (date: Date, tokens: readonly string[]) => tokens.map((token) => numericToken(date, token)).join("/");
+
 const timeText = (date: Date, format: TimeFormat, formatter: Intl.DateTimeFormat | null) => {
   try {
     if (formatter) {
@@ -135,6 +138,8 @@ export const createClockService = ({
     { id: "long", format: (date) => readableDate(date, "long") },
     { id: "numeric-short", format: (date) => numericDate(date, true) },
     { id: "numeric", format: (date) => numericDate(date, false) },
+    { id: "day-month", format: (date) => slashDate(date, ["d", "m"]) },
+    { id: "day-month-year", format: (date) => slashDate(date, ["d", "m", "yyyy"]) },
     { id: "iso", format: (date) => date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) },
     { id: "none", format: () => "" },
   ];

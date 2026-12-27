@@ -45,7 +45,13 @@ export const AppActionsMenu = ({ env }: { env: HomeEnvironment }) => {
   }
   return (
     <>
-      <div class={styles.backdrop} data-app-actions-backdrop aria-hidden="true" onClick={env.dismiss} />
+      <div
+        class={styles.backdrop}
+        data-app-actions-backdrop
+        data-menu-backdrop
+        aria-hidden="true"
+        onClick={env.dismiss}
+      />
       <div
         ref={panel}
         style={position}

@@ -56,7 +56,7 @@ export const RenameInputDialog = ({ env }: { env: HomeEnvironment }) => {
   }
   return (
     <>
-      <div class={styles.backdrop} aria-hidden="true" onClick={() => finish(null)} />
+      <div class={styles.backdrop} data-menu-backdrop aria-hidden="true" onClick={() => finish(null)} />
       <div class={styles.dialog} role="dialog" aria-label={t("inputs.nameLabel", { port })}>
         <label class={styles.title} for="rename-input">
           {t("inputs.nameLabel", { port })}

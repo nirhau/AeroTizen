@@ -2,7 +2,7 @@ import type { InputSource } from "../../contracts/launcher";
 import { getAppGridColumns } from "../../shared/apps/appCardSizes";
 import { getHomeLayout, usesHomeAppRail } from "../../shared/homeLayout";
 import { createInputScope } from "../../shared/input/createInputScope";
-import { getFeaturedInput } from "../../shared/inputs/featuredInput";
+import { getFeaturedInputs } from "../../shared/inputs/featuredInput";
 import { focusControl } from "../../shared/navigation/focusControl";
 import { createStore } from "../../shared/state/createStore";
 import { ADD_APPS_KEY } from "../homeControls";
@@ -35,14 +35,14 @@ const APP_MENU_CHOICES = {
 
 type Rows = readonly (readonly string[])[];
 
-// The first control under the header that is not the live input on its own row.
-const getFirstKey = (rows: Rows, featured: string | null) =>
+// The first control under the header that is not a live input.
+const getFirstKey = (rows: Rows, featured: readonly string[]) =>
   rows
     .slice(1)
     .reduce<readonly string[]>((keys, row) => keys.concat(row), [])
-    .find((key) => key !== featured);
+    .find((key) => !featured.includes(key));
 
-const getSelectedKey = (rows: Rows, selected: string, started: boolean, featured: string | null) => {
+const getSelectedKey = (rows: Rows, selected: string, started: boolean, featured: readonly string[]) => {
   // Focus starts on the first app, not on what is already playing.
   const first = getFirstKey(rows, featured) ?? rows[1]?.[0];
   if (!started && first) {
@@ -84,7 +84,7 @@ const getVerticalColumn = ({
   page: Page;
   nodes: ReadonlyMap<string, HTMLElement>;
   getViewport(key: string): HTMLElement | null;
-  featured: string | null;
+  featured: readonly string[];
 }) => {
   if (target === 0) {
     return rows[0].indexOf(page === "home" ? "home-tab" : "apps-tab");
@@ -93,8 +93,9 @@ const getVerticalColumn = ({
     return 0;
   }
   const column = row === 0 ? 0 : rows[row].indexOf(selected);
-  // The live tile is wider than a column, so go to whatever is actually under it.
-  if (selected !== featured && !getViewport(selected) && !getViewport(rows[target][0])) {
+  // A live tile is wider than a column, so go to whatever is actually under or above it.
+  const live = featured.includes(selected) || featured.includes(rows[target][0]);
+  if (!live && !getViewport(selected) && !getViewport(rows[target][0])) {
     return column;
   }
   const from = nodes.get(selected)?.getBoundingClientRect();
@@ -166,17 +167,15 @@ export const createHomeController = (
     (settings.getSnapshot().homeInitialized ? settings.getSnapshot().home : [runtime.config.FIREPLACE_ID]).filter(
       isApp,
     );
-  const featuredKey = () => {
-    const source = getFeaturedInput(inventory.getSnapshot().inputs);
-    return source ? inputTileKey(source) : null;
-  };
-  // The inputs listed with the others: the live one has a row of its own.
+  const featuredKeys = () =>
+    getFeaturedInputs(inventory.getSnapshot().inputs, settings.getSnapshot().livePreview).map(inputTileKey);
+  // The inputs listed with the others: the live ones have a row of their own.
   const listedInputKeys = () => {
-    const featured = featuredKey();
+    const featured = featuredKeys();
     return inventory
       .getSnapshot()
       .inputs.map(inputTileKey)
-      .filter((key) => key !== featured);
+      .filter((key) => !featured.includes(key));
   };
   const homeTiles = () =>
     getHomeTiles({
@@ -202,7 +201,8 @@ export const createHomeController = (
         offset: "continueOffset",
       } as const;
     }
-    const inAppRow = key.startsWith("app:") || (key.startsWith("input:") && unifiedInputs() && key !== featuredKey());
+    const inAppRow =
+      key.startsWith("app:") || (key.startsWith("input:") && unifiedInputs() && !featuredKeys().includes(key));
     if (inAppRow && scrollApps()) {
       return { track: env.appItems.current, viewport: env.appViewport.current, offset: "appOffset" } as const;
     }
@@ -228,9 +228,9 @@ export const createHomeController = (
       return { allRows, scroll: "offset" as const };
     }
     const { items } = inventory.getSnapshot();
-    const featured = featuredKey();
-    if (featured) {
-      allRows.push([featured]);
+    const featured = featuredKeys();
+    if (featured.length) {
+      allRows.push(featured);
     }
     const listed = listedInputKeys();
     const continueRows =
@@ -248,7 +248,7 @@ export const createHomeController = (
     const source = findInput(key);
     const pinned = settings.getSnapshot().hdmiKeepVisible[String(source?.number)] === true;
     return [
-      ...(unifiedInputs() && key !== featuredKey() ? [INPUT_MOVE_CHOICE] : []),
+      ...(unifiedInputs() && !featuredKeys().includes(key) ? [INPUT_MOVE_CHOICE] : []),
       // Only HDMI ports can be hidden for being disconnected, so only they can be pinned.
       ...(source?.type === "HDMI" ? [pinned ? INPUT_UNPIN_CHOICE : INPUT_PIN_CHOICE] : []),
       INPUT_RENAME_CHOICE,
@@ -287,7 +287,7 @@ export const createHomeController = (
     const { allRows: list, scroll: scrollMode } = rows();
     const old = state.getSnapshot().selected;
     // Allow a higher-priority rail to load after the initial Home render, until the user takes focus.
-    const featured = featuredKey();
+    const featured = featuredKeys();
     const selected = getSelectedKey(list, old, started && (scrollMode !== "native" || navigated), featured);
     if (getFirstKey(list, featured)) {
       started = true;
@@ -349,7 +349,7 @@ export const createHomeController = (
     const rect = node.getBoundingClientRect();
     const viewportBounds = main.parentElement?.getBoundingClientRect();
     const origin = viewportBounds?.top || 0;
-    const featuredNode = featured ? nodes.get(featured) : undefined;
+    const featuredNode = featured.length ? nodes.get(featured[0]) : undefined;
     const scroll = getScrollOffset({
       selected,
       rows: list,
@@ -359,7 +359,7 @@ export const createHomeController = (
       origin,
       featuredBottom: featuredNode ? featuredNode.getBoundingClientRect().bottom - mainTop + origin : 0,
       limit: (viewportBounds?.bottom || document.documentElement.clientHeight) - BOTTOM_SCROLL_CLEARANCE,
-      featured,
+      featured: featured[0] ?? null,
     });
     update({ appsEndOffset, scroll });
   };
@@ -601,7 +601,7 @@ export const createHomeController = (
             page: current.page,
             nodes,
             getViewport: (key) => getScroller(key)?.viewport || null,
-            featured: featuredKey(),
+            featured: featuredKeys(),
           });
       const remembered =
         !horizontal && getHomeLayout(settings.getSnapshot().homeLayout).screens

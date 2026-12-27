@@ -3,7 +3,10 @@ import type { Store } from "../shared/state/createStore";
 
 export type TimeFormat = "12" | "24";
 export type TemperatureUnit = "C" | "F";
-export type DateFormat = "compact" | "short" | "long" | "numeric-short" | "numeric" | "iso" | "none";
+export type DateFormat =
+  "compact" | "short" | "long" | "numeric-short" | "numeric" | "day-month" | "day-month-year" | "iso" | "none";
+// The live HDMI picture on Home: none, one tile for the input the TV is on, or a tile for each input.
+export type LivePreview = "off" | "active" | "each";
 export type Theme = "classic" | "glass" | "pop" | "frost" | "gloss" | "amethyst" | "mint" | "halo" | "retro";
 // "tv" follows the TV clock. "weather" follows the weather location's time zone.
 export type TimeZoneSource = "tv" | "weather";
@@ -50,6 +53,12 @@ export interface SettingsValues {
   inputsPlacement: "dock" | "apps";
   inputStatusStyle: "text" | "lights" | "none";
   language: string;
+  livePreview: LivePreview;
+  // The corner that keeps a small picture while its tile is out of view.
+  livePreviewCorner: "start" | "end" | "none";
+  // "auto" lines the tiles up with the Home apps.
+  livePreviewPosition: "auto" | "start" | "center" | "end";
+  livePreviewSize: "small" | "medium" | "large";
   numerals: "latn" | "arab";
   performanceMode: boolean;
   showAppNames: boolean;

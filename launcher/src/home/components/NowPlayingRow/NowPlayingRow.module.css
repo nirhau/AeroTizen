@@ -1,23 +1,37 @@
 .row {
-  --now-playing-width: 448px;
-  --now-playing-height: 252px;
-  --now-playing-frame: 12px;
-
-  /* Centred like the app grid, or at the start like a scrolling row. */
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  justify-content: center;
   margin-top: 8px;
 
-  &[data-rail="true"] {
-    align-items: flex-start;
+  &[data-position="start"] {
+    justify-content: flex-start;
+  }
+
+  &[data-position="end"] {
+    justify-content: flex-end;
   }
 
   &[data-expanded="true"] {
-    --now-playing-width: 384px;
-    --now-playing-height: 216px;
-
     margin-top: 0;
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(var(--now-playing-width) + 2 * var(--now-playing-frame));
+
+  [data-position="start"] > & {
+    align-items: flex-start;
+  }
+
+  [data-position="end"] > & {
+    align-items: flex-end;
+  }
+
+  & + & {
+    -webkit-margin-start: var(--now-playing-gap);
   }
 
   > .tile {
@@ -26,9 +40,14 @@
     /* The TV draws the picture at a fixed place, so focus marks the tile without moving it. */
     --home-card-focus-transform: translateZ(0);
 
-    width: calc(var(--now-playing-width) + 2 * var(--now-playing-frame));
+    width: 100%;
     height: calc(var(--now-playing-height) + 2 * var(--now-playing-frame));
   }
+}
+
+/* A long input name must not push its tile below the others. */
+.heading {
+  max-width: 100%;
 }
 
 .content {

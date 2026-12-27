@@ -441,5 +441,20 @@
   "inputs.statusStyleText": "Testo",
   "inputs.statusStyleLights": "Spie",
   "inputs.statusStyleNone": "Nessuno",
-  "home.nowPlaying": "In riproduzione"
+  "home.nowPlaying": "In riproduzione",
+  "inputs.preview": "Live preview",
+  "inputs.previewHint": "Shows the picture of the {{hdmi}} input the TV is on.",
+  "inputs.previewEachHint": "The picture follows the tile in focus. Moving between tiles switches the TV's input, and its sound.",
+  "inputs.previewOff": "Off",
+  "inputs.previewActive": "Active input",
+  "inputs.previewEach": "Every input",
+  "inputs.previewSize": "Preview size",
+  "inputs.previewSmall": "Small",
+  "inputs.previewMedium": "Medium",
+  "inputs.previewLarge": "Large",
+  "inputs.previewPosition": "Preview position",
+  "inputs.previewAuto": "With the apps",
+  "inputs.previewCenter": "Middle",
+  "inputs.previewCorner": "Small picture in a corner",
+  "inputs.previewCornerHint": "Keeps the picture on when its tile is out of view. In Settings it stays beside the panel."
 }

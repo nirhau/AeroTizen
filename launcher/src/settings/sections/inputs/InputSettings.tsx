@@ -2,6 +2,7 @@ import type { InputOption } from "../../../contracts/launcher";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { LayoutDrawing } from "../../components/AppearancePreviews/LayoutDrawing";
 import { StatusDrawing } from "../../components/AppearancePreviews/StatusDrawing";
+import { ChoiceGroup } from "../../components/ChoiceGroup";
 import { PreviewChoice } from "../../components/PreviewChoice/PreviewChoice";
 import { SettingsField } from "../../components/SettingsField/SettingsField";
 import { SettingsSection } from "../../components/SettingsSection/SettingsSection";
@@ -11,6 +12,31 @@ import type { SettingsSectionProps } from "../../types";
 
 import { InputName } from "./InputName";
 import { IpControlProbe } from "./IpControlProbe";
+
+const PREVIEW_OPTIONS = [
+  { value: "off", labelKey: "inputs.previewOff" },
+  { value: "active", labelKey: "inputs.previewActive" },
+  { value: "each", labelKey: "inputs.previewEach" },
+] as const;
+
+const PREVIEW_SIZE_OPTIONS = [
+  { value: "small", labelKey: "inputs.previewSmall" },
+  { value: "medium", labelKey: "inputs.previewMedium" },
+  { value: "large", labelKey: "inputs.previewLarge" },
+] as const;
+
+const PREVIEW_POSITION_OPTIONS = [
+  { value: "auto", labelKey: "inputs.previewAuto" },
+  { value: "start", labelKey: "clock.positionStart" },
+  { value: "center", labelKey: "inputs.previewCenter" },
+  { value: "end", labelKey: "clock.positionEnd" },
+] as const;
+
+const PREVIEW_CORNER_OPTIONS = [
+  { value: "none", labelKey: "inputs.previewOff" },
+  { value: "start", labelKey: "clock.positionStart" },
+  { value: "end", labelKey: "clock.positionEnd" },
+] as const;
 
 interface Props extends SettingsSectionProps {
   inputs: readonly InputOption[];
@@ -28,8 +54,48 @@ export const InputSettings = ({ settings, actions, inputs }: Props) => {
     value: "text" | "lights" | "none",
     labelKey: "inputs.statusStyleText" | "inputs.statusStyleLights" | "inputs.statusStyleNone",
   ) => ({ value, labelKey, drawing: <StatusDrawing style={value} /> });
+  const previewOff = settings.livePreview === "off";
   return (
     <>
+      <SettingsField
+        title={t("inputs.preview")}
+        description={t(settings.livePreview === "each" ? "inputs.previewEachHint" : "inputs.previewHint")}
+      >
+        <ChoiceGroup
+          id="live-preview"
+          label={t("inputs.preview")}
+          value={settings.livePreview}
+          options={PREVIEW_OPTIONS}
+          onSelect={actions.setLivePreview}
+        />
+      </SettingsField>
+      <SettingsField title={t("inputs.previewSize")} hidden={previewOff}>
+        <ChoiceGroup
+          id="live-preview-size"
+          label={t("inputs.previewSize")}
+          value={settings.livePreviewSize}
+          options={PREVIEW_SIZE_OPTIONS}
+          onSelect={actions.setLivePreviewSize}
+        />
+      </SettingsField>
+      <SettingsField title={t("inputs.previewPosition")} hidden={previewOff} topAligned>
+        <ChoiceGroup
+          id="live-preview-position"
+          label={t("inputs.previewPosition")}
+          value={settings.livePreviewPosition}
+          options={PREVIEW_POSITION_OPTIONS}
+          onSelect={actions.setLivePreviewPosition}
+        />
+      </SettingsField>
+      <SettingsField title={t("inputs.previewCorner")} description={t("inputs.previewCornerHint")} hidden={previewOff}>
+        <ChoiceGroup
+          id="live-preview-corner"
+          label={t("inputs.previewCorner")}
+          value={settings.livePreviewCorner}
+          options={PREVIEW_CORNER_OPTIONS}
+          onSelect={actions.setLivePreviewCorner}
+        />
+      </SettingsField>
       <SettingsField title={t("inputs.placement")} topAligned>
         <PreviewChoice
           id="inputs-placement"

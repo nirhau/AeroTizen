@@ -96,6 +96,10 @@ export interface SettingsActions {
   setInputsHeadingVisible(visible: boolean): void;
   setInputsPlacement(placement: SettingsSnapshot["inputsPlacement"]): void;
   setInputStatusStyle(style: SettingsSnapshot["inputStatusStyle"]): void;
+  setLivePreview(preview: SettingsSnapshot["livePreview"]): void;
+  setLivePreviewCorner(corner: SettingsSnapshot["livePreviewCorner"]): void;
+  setLivePreviewPosition(position: SettingsSnapshot["livePreviewPosition"]): void;
+  setLivePreviewSize(size: SettingsSnapshot["livePreviewSize"]): void;
   setLiveTvVisible(visible: boolean): void;
   setLocation(location: WeatherLocation | null): void;
   setLocationVisible(visible: boolean): void;

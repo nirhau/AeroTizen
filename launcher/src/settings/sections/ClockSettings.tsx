@@ -33,6 +33,15 @@ const NUMERAL_OPTIONS = [
   { value: "arab", labelKey: "clock.digitsArabic" },
 ] as const;
 
+// Styles that read the same today are one choice. The saved one stands for its duplicates.
+const getDateChoices = (formats: ClockFormatter["DATE_FORMATS"], now: Date, selected: string) => {
+  const choices = formats.filter(({ id }) => id !== "none").map(({ id, format }) => ({ id, text: format(now) }));
+  return choices.filter(
+    ({ id, text }, index) =>
+      id === selected || !choices.some((other, at) => other.text === text && (other.id === selected || at < index)),
+  );
+};
+
 interface Props extends SettingsSectionProps {
   clock: ClockFormatter;
   openedAt: number;
@@ -97,7 +106,7 @@ export const ClockSettings = ({ settings, actions, clock, openedAt }: Props) => 
       </SettingsField>
       <SettingsField title={t("clock.dateFormat")} hidden={!isDateVisible(settings)} topAligned>
         <ControlGroup id="date-formats" label={t("clock.dateFormat")}>
-          {clock.DATE_FORMATS.filter((format) => format.id !== "none").map((format) => (
+          {getDateChoices(clock.DATE_FORMATS, now, settings.dateFormat).map((format) => (
             <ChoiceOption
               key={format.id}
               id={"date:" + format.id}
@@ -105,7 +114,7 @@ export const ClockSettings = ({ settings, actions, clock, openedAt }: Props) => 
               selected={settings.dateFormat === format.id}
               onSelect={() => actions.setDateFormat(format.id)}
             >
-              {format.format(now)}
+              {format.text}
             </ChoiceOption>
           ))}
         </ControlGroup>

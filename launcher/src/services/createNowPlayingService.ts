@@ -1,18 +1,22 @@
 import type { InputsPlatform, InputsService } from "../contracts/inputs";
-import type { NowPlayingService, PreviewRect } from "../contracts/nowPlaying";
-import { getFeaturedInput } from "../shared/inputs/featuredInput";
+import type { InputSource } from "../contracts/launcher";
+import type { NowPlayingService, PreviewRect, PreviewTarget } from "../contracts/nowPlaying";
 import { sourceKey } from "../shared/inputs/inputSources";
 
 const TICK_MS = 200;
 // The tile has stopped moving once it is in the same place for this many readings after the first.
 const STEADY_READINGS = 2;
+// Selecting another input changes the sound too, so passing over a tile must not do it.
+const SWITCH_READINGS = 5;
 const PREVIEW_TIMEOUT_MS = 8_000;
 const RETRY_DELAY_MS = 10_000;
 // Time for an app or Samsung's viewer to take the screen before the preview may return.
 const OPENING_HOLD_MS = 5_000;
 
-const sameRect = (a: PreviewRect | null, b: PreviewRect | null) =>
-  !!a && !!b && a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
+const sameRect = (a: PreviewRect, b: PreviewRect) =>
+  a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
+const sameTarget = (a: PreviewTarget | null, b: PreviewTarget | null) =>
+  !!a && !!b && a.key === b.key && sameRect(a.rect, b.rect);
 
 export const createNowPlayingService = ({
   platform,
@@ -30,7 +34,7 @@ export const createNowPlayingService = ({
   now(): number;
   record(event: string, data: Readonly<Record<string, string | number>>): void;
 }): NowPlayingService => {
-  let measure: (() => PreviewRect | null) | undefined;
+  let measure: (() => PreviewTarget | null) | undefined;
   let interval: number | undefined;
   let timeout: number | undefined;
   let unsubscribe: (() => void) | undefined;
@@ -38,8 +42,8 @@ export const createNowPlayingService = ({
   let generation = 0;
   let opening = false;
   // The source and place of the picture on screen.
-  let shown: { key: string; rect: PreviewRect } | null = null;
-  let settled: PreviewRect | null = null;
+  let shown: PreviewTarget | null = null;
+  let settled: PreviewTarget | null = null;
   let steadyReadings = 0;
   // Hiding the window keeps its source, so the picture returns without selecting it again.
   let selected: string | null = null;
@@ -66,11 +70,8 @@ export const createNowPlayingService = ({
       platform.hide();
     }
   };
-  const start = (key: string, rect: PreviewRect) => {
-    const source = inputs.getSnapshot().sources.find((item) => sourceKey(item) === key);
-    if (!source) {
-      return;
-    }
+  const start = (source: InputSource, target: PreviewTarget) => {
+    const { key, rect } = target;
     drop();
     const id = ++generation;
     opening = true;
@@ -104,8 +105,12 @@ export const createNowPlayingService = ({
             timers.clearTimeout(timeout);
             timeout = undefined;
             opening = false;
-            shown = { key, rect };
+            shown = target;
             record("nowplaying.preview_shown", { source: key, ...rect });
+            if (!source.active) {
+              // The TV is on this input now, so its tile becomes the active one.
+              inputs.load();
+            }
           },
           failed,
         );
@@ -152,19 +157,19 @@ export const createNowPlayingService = ({
       readSources();
       return;
     }
-    const source = getFeaturedInput(inputs.getSnapshot().sources);
-    const rect = source ? (measure?.() ?? null) : null;
-    if (!source || !sameRect(rect, settled)) {
-      settled = rect;
+    const target = measure?.() ?? null;
+    const source = inputs.getSnapshot().sources.find((item) => sourceKey(item) === target?.key);
+    // Some firmware keeps an unplugged input active.
+    if (!target || !source || source.connected === false || !sameTarget(target, settled)) {
+      settled = target;
       steadyReadings = 0;
       drop();
       return;
     }
     steadyReadings++;
-    const key = sourceKey(source);
-    const current = shown?.key === key && sameRect(shown.rect, rect);
-    if (rect && steadyReadings >= STEADY_READINGS && !opening && !current && now() >= retryAfter) {
-      start(key, rect);
+    const readings = source.active || selected === target.key ? STEADY_READINGS : SWITCH_READINGS;
+    if (steadyReadings >= readings && !opening && !sameTarget(shown, target) && now() >= retryAfter) {
+      start(source, target);
     }
   };
 
@@ -179,7 +184,7 @@ export const createNowPlayingService = ({
       };
     },
     refresh() {
-      if ((opening || shown) && !sameRect(measure?.() ?? null, settled)) {
+      if ((opening || shown) && !sameTarget(measure?.() ?? null, settled)) {
         settled = null;
         drop();
       }

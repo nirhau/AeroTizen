@@ -429,3 +429,16 @@ test("the Language setting picks the clock locale on an en-AU TV", () => {
     assert.deepEqual([...new Set(locales)], [locale], setting);
   }
 });
+
+test("day-first dates keep their slashes whatever the TV and language use", () => {
+  for (const [locale, pattern] of [
+    ["he-IL", "d.m.y"],
+    ["en-US", "m/d/y"],
+    ["de-DE", "y-m-d"],
+  ]) {
+    const { A } = runtime({ locale, saved: { dateFormat: "day-month" }, time: { getDateFormat: () => pattern } });
+    assert.equal(A.settings.getSnapshot().dateFormat, "day-month");
+    assert.equal(A.clock.formatDate(sample, "day-month"), "21/10");
+    assert.equal(A.clock.formatDate(sample, "day-month-year"), "21/10/2026");
+  }
+});

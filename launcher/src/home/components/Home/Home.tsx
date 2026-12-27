@@ -5,7 +5,7 @@ import { getHomeLayout, usesHomeAppRail } from "../../../shared/homeLayout";
 import { useStore, useStoreSelector } from "../../../shared/hooks/useStore";
 import { useTranslation } from "../../../shared/i18n/useTranslation";
 import { Icon } from "../../../shared/icons/Icon/Icon";
-import { getFeaturedInput } from "../../../shared/inputs/featuredInput";
+import { getFeaturedInputs } from "../../../shared/inputs/featuredInput";
 import { getHomeLayoutView } from "../../layouts/homeLayoutViews";
 import { getHomeTiles, inputTileKey } from "../../state/homeTiles";
 import type { HomeEnvironment } from "../../types";
@@ -16,8 +16,8 @@ import { ContinueWatchingRow } from "../ContinueWatchingRow/ContinueWatchingRow"
 import { HomeControl } from "../HomeControl/HomeControl";
 import { HomeHeader } from "../HomeHeader/HomeHeader";
 import { InputDock } from "../InputDock/InputDock";
-import { NowPlayingTile } from "../NowPlayingTile/NowPlayingTile";
-import nowPlayingStyles from "../NowPlayingTile/NowPlayingTile.module.css";
+import { LivePicture } from "../NowPlayingRow/LivePicture";
+import { NowPlayingRow } from "../NowPlayingRow/NowPlayingRow";
 import { RenameInputDialog } from "../RenameInputDialog/RenameInputDialog";
 
 import styles from "./Home.module.css";
@@ -41,9 +41,9 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
   const onHome = page === "home";
   const scrollMode = onHome ? definition.scroll : "offset";
   const unifiedInputs = settings.inputsPlacement === "apps";
-  const featured = getFeaturedInput(inputs);
-  // The live input has a row of its own, so the other places list the rest.
-  const listedInputs = featured ? inputs.filter((source) => source !== featured) : inputs;
+  const featured = getFeaturedInputs(inputs, settings.livePreview);
+  // The live inputs have a row of their own, so the other places list the rest.
+  const listedInputs = inputs.filter((source) => !featured.includes(source));
   const tileInputs = unifiedInputs ? listedInputs : [];
   const visibleHome = getHomeTiles({
     draft,
@@ -57,7 +57,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
     onHome &&
     definition.dockInputsWhenSpaceAllows &&
     listedInputs.length > 0 &&
-    !featured &&
+    featured.length === 0 &&
     !unifiedInputs &&
     !showContinueWatching &&
     visibleHome.length > 0 &&
@@ -84,6 +84,9 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
     settings.homeAppLayout,
     settings.homeLayout,
     settings.inputsPlacement,
+    settings.livePreview,
+    settings.livePreviewPosition,
+    settings.livePreviewSize,
     settings.inputSlots,
     settings.continueWatching,
     settings.continueWatchingCoverArt,
@@ -172,17 +175,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
               style={scrollMode === "offset" ? { transform: `translate3d(0, ${-scroll}px, 0)` } : undefined}
             >
               <div class={styles.page} data-home-page data-page={page} data-docked={dockInputs ? "true" : "false"}>
-                {onHome && featured && (
-                  <section
-                    class={nowPlayingStyles.row}
-                    data-home-section="nowPlaying"
-                    data-rail={usesHomeAppRail(settings) ? "true" : "false"}
-                    data-expanded={settings.clockLayout === "custom" ? "true" : "false"}
-                    aria-label={t("home.nowPlaying")}
-                  >
-                    <NowPlayingTile key={inputTileKey(featured)} env={env} source={featured} />
-                  </section>
-                )}
+                {onHome && featured.length > 0 && <NowPlayingRow env={env} settings={settings} sources={featured} />}
                 <Sections definition={definition} env={env} sections={homeSections} />
                 <AppGrid
                   env={env}
@@ -215,6 +208,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
           </div>
         </div>
       </div>
+      <LivePicture env={env} />
       <AppActionsMenu env={env} />
       <RenameInputDialog env={env} />
     </div>
