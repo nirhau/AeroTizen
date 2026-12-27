@@ -112,6 +112,11 @@
     > :not([hidden]):not(:empty) ~ section:not([hidden]) {
       margin-top: 40px;
     }
+
+    /* The app grid is not a section, so the live row gives it the same gap. */
+    > [data-home-section="nowPlaying"] + :not(section):not([data-home-screen]) {
+      --app-grid-top: 40px;
+    }
   }
 
   &[data-page="apps"] {

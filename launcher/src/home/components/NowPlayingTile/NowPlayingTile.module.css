@@ -1,51 +1,47 @@
 .row {
+  --now-playing-width: 448px;
+  --now-playing-height: 252px;
+  --now-playing-frame: 12px;
+
+  /* Centred like the app grid, or at the start like a scrolling row. */
   display: flex;
-  justify-content: center;
-  margin-top: 24px;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 8px;
 
   &[data-rail="true"] {
-    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  &[data-expanded="true"] {
+    --now-playing-width: 384px;
+    --now-playing-height: 216px;
+
+    margin-top: 0;
   }
 
   > .tile {
     /* Sizes the input icon shown while there is no picture. */
-    --app-card-size: 270px;
+    --app-card-size: var(--now-playing-height);
     /* The TV draws the picture at a fixed place, so focus marks the tile without moving it. */
     --home-card-focus-transform: translateZ(0);
 
-    width: 504px;
-    height: 334px;
+    width: calc(var(--now-playing-width) + 2 * var(--now-playing-frame));
+    height: calc(var(--now-playing-height) + 2 * var(--now-playing-frame));
   }
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   width: 100%;
   height: 100%;
-  padding-top: 12px;
+  padding: var(--now-playing-frame);
   box-sizing: border-box;
-  color: var(--control-text);
 }
 
 /* 16:9, the shape of the picture the TV draws here. */
 .screen {
   overflow: hidden;
-  flex: 0 0 auto;
-  width: 480px;
-  height: 270px;
+  width: var(--now-playing-width);
+  height: var(--now-playing-height);
   background: rgb(0 0 0 / 35%);
-}
-
-.caption {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  max-width: 480px;
-  overflow: hidden;
-  font-size: 26px;
-  font-weight: var(--app-label-weight, 500);
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }

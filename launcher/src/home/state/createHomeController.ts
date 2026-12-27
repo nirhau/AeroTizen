@@ -11,12 +11,10 @@ import type { HomeEnvironment, HomeMenuChoice, HomeState, Page } from "../types"
 import { getHomeTiles, getInputSlots, inputTileKey, isInputKey } from "./homeTiles";
 import { revealHorizontalItem } from "./horizontalScroll";
 import { createProgrammeMemory } from "./programmeMemory";
+import { BOTTOM_SCROLL_CLEARANCE, getScrollOffset } from "./verticalScroll";
 
 const HEADER_KEYS = ["gear", "samsung-home-shortcut", "home-tab", "apps-tab"] as const;
 const CLOCK_FIRST_HEADER_KEYS = ["home-tab", "apps-tab", "gear", "samsung-home-shortcut"] as const;
-// Reserve 16px for the focus outline beyond the 112px top and 80px bottom fades.
-const TOP_SCROLL_CLEARANCE = 128;
-const BOTTOM_SCROLL_CLEARANCE = 96;
 const APPS_END_CLEARANCE = 16;
 const HOME_MENU_CHOICES = [
   { action: "move", label: "home.move" },
@@ -54,41 +52,6 @@ const getSelectedKey = (rows: Rows, selected: string, started: boolean, featured
     return selected;
   }
   return first || "home-tab";
-};
-
-const getScrollOffset = ({
-  selected,
-  rows,
-  previous,
-  top,
-  bottom,
-  origin,
-  limit,
-  featured,
-}: {
-  selected: string;
-  rows: Rows;
-  previous: number;
-  top: number;
-  bottom: number;
-  origin: number;
-  limit: number;
-  featured: string | null;
-}) => {
-  if (rows[0].includes(selected) || rows[1]?.includes(selected)) {
-    return 0;
-  }
-  // Keep the live picture on screen from the row under it, while that row fits.
-  if (featured && rows[1]?.[0] === featured && rows[2]?.includes(selected) && bottom <= limit) {
-    return 0;
-  }
-  if (bottom - previous > limit) {
-    return bottom - limit;
-  }
-  if (top - previous < origin + TOP_SCROLL_CLEARANCE) {
-    return Math.max(0, top - origin - TOP_SCROLL_CLEARANCE);
-  }
-  return previous;
 };
 
 const getNativeScrollAnchor = (node: HTMLElement, viewport: HTMLElement) => {
@@ -386,6 +349,7 @@ export const createHomeController = (
     const rect = node.getBoundingClientRect();
     const viewportBounds = main.parentElement?.getBoundingClientRect();
     const origin = viewportBounds?.top || 0;
+    const featuredNode = featured ? nodes.get(featured) : undefined;
     const scroll = getScrollOffset({
       selected,
       rows: list,
@@ -393,6 +357,7 @@ export const createHomeController = (
       top: rect.top - mainTop + origin,
       bottom: rect.bottom - mainTop + origin,
       origin,
+      featuredBottom: featuredNode ? featuredNode.getBoundingClientRect().bottom - mainTop + origin : 0,
       limit: (viewportBounds?.bottom || document.documentElement.clientHeight) - BOTTOM_SCROLL_CLEARANCE,
       featured,
     });

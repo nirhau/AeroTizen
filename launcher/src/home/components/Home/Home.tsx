@@ -177,6 +177,7 @@ export const Home = ({ env, onBackdropVisibilityChange }: Props) => {
                     class={nowPlayingStyles.row}
                     data-home-section="nowPlaying"
                     data-rail={usesHomeAppRail(settings) ? "true" : "false"}
+                    data-expanded={settings.clockLayout === "custom" ? "true" : "false"}
                     aria-label={t("home.nowPlaying")}
                   >
                     <NowPlayingTile key={inputTileKey(featured)} env={env} source={featured} />

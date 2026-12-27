@@ -3,8 +3,9 @@ import type { NowPlayingService, PreviewRect } from "../contracts/nowPlaying";
 import { getFeaturedInput } from "../shared/inputs/featuredInput";
 import { sourceKey } from "../shared/inputs/inputSources";
 
-// Two equal readings this far apart mean the tile has stopped moving.
-const TICK_MS = 400;
+const TICK_MS = 200;
+// The tile has stopped moving once it is in the same place for this many readings after the first.
+const STEADY_READINGS = 2;
 const PREVIEW_TIMEOUT_MS = 8_000;
 const RETRY_DELAY_MS = 10_000;
 // Time for an app or Samsung's viewer to take the screen before the preview may return.
@@ -39,6 +40,9 @@ export const createNowPlayingService = ({
   // The source and place of the picture on screen.
   let shown: { key: string; rect: PreviewRect } | null = null;
   let settled: PreviewRect | null = null;
+  let steadyReadings = 0;
+  // Hiding the window keeps its source, so the picture returns without selecting it again.
+  let selected: string | null = null;
   let heldUntil = 0;
   let retryAfter = 0;
   // The source list is read again after each return, before the preview may select a source.
@@ -75,43 +79,47 @@ export const createNowPlayingService = ({
         return;
       }
       drop();
+      selected = null;
       retryAfter = now() + RETRY_DELAY_MS;
       record("nowplaying.preview_failed", { source: key });
     };
     const stale = () => id !== generation || disposed;
     timeout = timers.setTimeout(failed, PREVIEW_TIMEOUT_MS);
+    const show = () => {
+      if (stale()) {
+        return;
+      }
+      selected = key;
+      try {
+        platform.showAt(
+          rect,
+          () => {
+            if (stale()) {
+              // Dropped while the TV was opening it.
+              if (!opening && !shown && inputs.getSnapshot().playback === "idle") {
+                platform.hide();
+              }
+              return;
+            }
+            timers.clearTimeout(timeout);
+            timeout = undefined;
+            opening = false;
+            shown = { key, rect };
+            record("nowplaying.preview_shown", { source: key, ...rect });
+          },
+          failed,
+        );
+      } catch {
+        failed();
+      }
+    };
+    if (selected === key) {
+      show();
+      return;
+    }
+    selected = null;
     try {
-      platform.setSource(
-        source,
-        () => {
-          if (stale()) {
-            return;
-          }
-          try {
-            platform.showAt(
-              rect,
-              () => {
-                if (stale()) {
-                  // Dropped while the TV was opening it.
-                  if (!opening && !shown && inputs.getSnapshot().playback === "idle") {
-                    platform.hide();
-                  }
-                  return;
-                }
-                timers.clearTimeout(timeout);
-                timeout = undefined;
-                opening = false;
-                shown = { key, rect };
-                record("nowplaying.preview_shown", { source: key, ...rect });
-              },
-              failed,
-            );
-          } catch {
-            failed();
-          }
-        },
-        failed,
-      );
+      platform.setSource(source, show, failed);
     } catch {
       failed();
     }
@@ -132,6 +140,7 @@ export const createNowPlayingService = ({
     }
     // Full-screen playback owns the window; hiding it here would blank it.
     if (inputs.getSnapshot().playback !== "idle") {
+      selected = null;
       forgetPreview();
       return;
     }
@@ -147,12 +156,14 @@ export const createNowPlayingService = ({
     const rect = source ? (measure?.() ?? null) : null;
     if (!source || !sameRect(rect, settled)) {
       settled = rect;
+      steadyReadings = 0;
       drop();
       return;
     }
+    steadyReadings++;
     const key = sourceKey(source);
     const current = shown?.key === key && sameRect(shown.rect, rect);
-    if (rect && !opening && !current && now() >= retryAfter) {
+    if (rect && steadyReadings >= STEADY_READINGS && !opening && !current && now() >= retryAfter) {
       start(key, rect);
     }
   };
@@ -175,6 +186,7 @@ export const createNowPlayingService = ({
     },
     release() {
       heldUntil = now() + OPENING_HOLD_MS;
+      selected = null;
       drop();
     },
     start() {
@@ -185,6 +197,7 @@ export const createNowPlayingService = ({
         heldUntil = 0;
         retryAfter = 0;
         fresh = false;
+        selected = null;
         settled = null;
         if (platform.isHidden()) {
           drop();

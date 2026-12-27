@@ -14,7 +14,7 @@
   justify-content: center;
   grid-gap: 30px var(--app-column-gap);
   /* Keep focused cards and reorder controls clear of the header and fade. */
-  margin: 24px 0 40px;
+  margin: var(--app-grid-top, 24px) 0 40px;
 
   &[data-page="home"] {
     margin-bottom: 0;
@@ -57,7 +57,7 @@
     --app-card-large: 240px;
     --app-card-very-large: 264px;
 
-    margin-top: 6px;
+    margin-top: var(--app-grid-top, 6px);
   }
 
   &[data-scroll="true"] {
