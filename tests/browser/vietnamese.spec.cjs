@@ -20,6 +20,14 @@ const open = async (page, theme) => {
   await page.waitForFunction(() => AeroTizen.apps.getSnapshot().ready);
 };
 
+// The Classic and Glass buttons show those themes' font, the TV's own Roboto, and the chosen
+// theme's tick is a symbol the TV draws. Everything else must use the bundled fonts.
+const SYSTEM_FONT_BY_DESIGN = [
+  '[data-key="settings-appearance:classic"] *',
+  '[data-key="settings-appearance:glass"] *',
+  '[data-key^="settings-appearance:"][aria-pressed="true"]',
+].join(", ");
+
 for (const theme of ["gloss", "amethyst", "mint", "halo", "pop", "frost", "retro"]) {
   test(`${theme} draws Vietnamese without falling back to a system font`, async ({ page }) => {
     await open(page, theme);
@@ -32,7 +40,10 @@ for (const theme of ["gloss", "amethyst", "mint", "halo", "pop", "frost", "retro
     await cdp.send("DOM.enable");
     await cdp.send("CSS.enable");
     const { root } = await cdp.send("DOM.getDocument", { depth: 0 });
-    const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: `${pane} *` });
+    const { nodeIds } = await cdp.send("DOM.querySelectorAll", {
+      nodeId: root.nodeId,
+      selector: `${pane} :not(${SYSTEM_FONT_BY_DESIGN})`,
+    });
     const systemFonts = new Set();
     let bundledLetters = 0;
     for (const nodeId of nodeIds) {

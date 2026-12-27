@@ -172,3 +172,9 @@
   font-family: "Jost", "Tajawal", SamsungOne, Arial, sans-serif;
   font-weight: 400;
 }
+
+/* Jost has no Vietnamese letters, so these two use the font their themes use for it. */
+.frost:lang(vi),
+.retro:lang(vi) {
+  font-family: "Manrope", SamsungOne, Arial, sans-serif;
+}
