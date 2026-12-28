@@ -454,7 +454,5 @@
   "inputs.previewLarge": "Large",
   "inputs.previewPosition": "Preview position",
   "inputs.previewAuto": "With the apps",
-  "inputs.previewCenter": "Middle",
-  "inputs.previewCorner": "Small picture in a corner",
-  "inputs.previewCornerHint": "Keeps the picture on when its tile is out of view. In Settings it stays beside the panel."
+  "inputs.previewCenter": "Middle"
 }

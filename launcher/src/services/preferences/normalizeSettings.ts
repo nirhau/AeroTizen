@@ -114,7 +114,6 @@ export const normalizeSettings = (
     language: text(data.language, defaults.language),
     numerals: choice(data.numerals, ["latn", "arab"], defaults.numerals),
     livePreview: choice(data.livePreview, ["off", "active", "each"] as const, defaults.livePreview),
-    livePreviewCorner: choice(data.livePreviewCorner, ["start", "end", "none"] as const, defaults.livePreviewCorner),
     livePreviewPosition: choice(
       data.livePreviewPosition,
       ["auto", "start", "center", "end"] as const,

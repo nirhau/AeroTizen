@@ -27,7 +27,6 @@ export const DEFAULT_SETTINGS: SettingsDefaults = {
   language: "auto",
   numerals: "latn",
   livePreview: "active",
-  livePreviewCorner: "end",
   livePreviewPosition: "auto",
   livePreviewSize: "medium",
   clockLayout: "classic",

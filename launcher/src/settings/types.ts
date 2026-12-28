@@ -97,7 +97,6 @@ export interface SettingsActions {
   setInputsPlacement(placement: SettingsSnapshot["inputsPlacement"]): void;
   setInputStatusStyle(style: SettingsSnapshot["inputStatusStyle"]): void;
   setLivePreview(preview: SettingsSnapshot["livePreview"]): void;
-  setLivePreviewCorner(corner: SettingsSnapshot["livePreviewCorner"]): void;
   setLivePreviewPosition(position: SettingsSnapshot["livePreviewPosition"]): void;
   setLivePreviewSize(size: SettingsSnapshot["livePreviewSize"]): void;
   setLiveTvVisible(visible: boolean): void;

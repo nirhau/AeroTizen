@@ -454,7 +454,5 @@
   "inputs.previewLarge": "גדול",
   "inputs.previewPosition": "מיקום התצוגה המקדימה",
   "inputs.previewAuto": "לפי האפליקציות",
-  "inputs.previewCenter": "מרכז",
-  "inputs.previewCorner": "תמונה קטנה בפינה",
-  "inputs.previewCornerHint": "התמונה ממשיכה גם כשהאריח שלה לא נראה. בהגדרות היא נשארת לצד החלונית."
+  "inputs.previewCenter": "מרכז"
 }

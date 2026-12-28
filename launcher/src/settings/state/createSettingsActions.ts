@@ -125,7 +125,6 @@ export const createSettingsActions = (
     setAppNameSize: (appNameSize) => commit({ appNameSize }),
     setAppNamesVisible: (showAppNames) => commit({ showAppNames }),
     setLivePreview: (livePreview) => commit({ livePreview }),
-    setLivePreviewCorner: (livePreviewCorner) => commit({ livePreviewCorner }),
     setLivePreviewPosition: (livePreviewPosition) => commit({ livePreviewPosition }),
     setLivePreviewSize: (livePreviewSize) => commit({ livePreviewSize }),
     setLiveTvVisible: (showLiveTv) => commit({ showLiveTv }),

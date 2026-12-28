@@ -32,12 +32,6 @@ const PREVIEW_POSITION_OPTIONS = [
   { value: "end", labelKey: "clock.positionEnd" },
 ] as const;
 
-const PREVIEW_CORNER_OPTIONS = [
-  { value: "none", labelKey: "inputs.previewOff" },
-  { value: "start", labelKey: "clock.positionStart" },
-  { value: "end", labelKey: "clock.positionEnd" },
-] as const;
-
 interface Props extends SettingsSectionProps {
   inputs: readonly InputOption[];
 }
@@ -85,15 +79,6 @@ export const InputSettings = ({ settings, actions, inputs }: Props) => {
           value={settings.livePreviewPosition}
           options={PREVIEW_POSITION_OPTIONS}
           onSelect={actions.setLivePreviewPosition}
-        />
-      </SettingsField>
-      <SettingsField title={t("inputs.previewCorner")} description={t("inputs.previewCornerHint")} hidden={previewOff}>
-        <ChoiceGroup
-          id="live-preview-corner"
-          label={t("inputs.previewCorner")}
-          value={settings.livePreviewCorner}
-          options={PREVIEW_CORNER_OPTIONS}
-          onSelect={actions.setLivePreviewCorner}
         />
       </SettingsField>
       <SettingsField title={t("inputs.placement")} topAligned>

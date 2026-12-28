@@ -54,8 +54,6 @@ export interface SettingsValues {
   inputStatusStyle: "text" | "lights" | "none";
   language: string;
   livePreview: LivePreview;
-  // The corner that keeps a small picture while its tile is out of view.
-  livePreviewCorner: "start" | "end" | "none";
   // "auto" lines the tiles up with the Home apps.
   livePreviewPosition: "auto" | "start" | "center" | "end";
   livePreviewSize: "small" | "medium" | "large";

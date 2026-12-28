@@ -215,25 +215,40 @@ async function mockTwoInputs(page, settings) {
   await page.goto("/");
 }
 const readTv = (page) => page.evaluate(() => window.tvTest);
-const CORNER = [1560, 860, 320, 180];
 
-test("the picture moves beside Settings and returns to its tile, or follows its settings", async ({ page }) => {
+test("the picture stays in its tile beside Settings until the panel covers it", async ({ page }) => {
   await mockTwoInputs(page, { livePreviewSize: "large", homeCardColumns: 5 });
-  const tile = page.locator("[data-live-screen]");
-  await expect(tile).toHaveCount(1);
-  await expect.poll(async () => (await readTv(page)).picture?.slice(2)).toEqual([640, 360]);
+  const readPicture = async () => (await readTv(page)).picture;
+  await expect.poll(async () => (await readPicture())?.slice(2)).toEqual([640, 360]);
+  const place = await readPicture();
   await page.locator("#gear").click();
   await expect(page.locator("#editor")).toBeVisible();
-  await expect.poll(async () => (await readTv(page)).picture).toEqual(CORNER);
-  await page.evaluate(() => AeroTizen.settings.update({ livePreviewCorner: "none" }));
-  await expect.poll(async () => (await readTv(page)).picture).toBeNull();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#editor")).toBeHidden();
-  await expect.poll(async () => (await readTv(page)).picture?.slice(2)).toEqual([640, 360]);
+  await page.waitForTimeout(1000);
+  expect(await readPicture()).toEqual(place);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-settings-drawer='main']")).toBeVisible();
+  await expect.poll(readPicture).toBeNull();
+  await page.evaluate(() => AeroTizen.settingsUi.close());
+  await expect.poll(readPicture).toEqual(place);
   await page.evaluate(() => AeroTizen.settings.update({ livePreview: "off" }));
-  await expect(tile).toHaveCount(0);
+  await expect(page.locator("[data-live-screen]")).toHaveCount(0);
   await expect(page.locator("[data-input-card]")).toHaveCount(2);
-  await expect.poll(async () => (await readTv(page)).picture).toBeNull();
+  await expect.poll(readPicture).toBeNull();
+});
+
+test("the picture leaves with its tile instead of covering the rows, and returns with it", async ({ page }) => {
+  const home = Array.from({ length: 12 }, (_, index) => `demo${index}`);
+  await mockTwoInputs(page, { home, homeCardColumns: 3 });
+  const readPicture = async () => (await readTv(page)).picture;
+  await expect.poll(readPicture).not.toBeNull();
+  const place = await readPicture();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("[data-live-screen]")).not.toBeInViewport({ ratio: 1 });
+  await expect.poll(readPicture).toBeNull();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await expect.poll(readPicture).toEqual(place);
 });
 
 test("with a tile for each input, the picture and the TV's input follow the focus", async ({ page }) => {
